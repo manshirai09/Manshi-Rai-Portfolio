@@ -1,31 +1,33 @@
 import React from "react";
-import { Sparkles, Brain, Eye, Clock, Zap } from "lucide-react";
+import { Brain, Code2, Smartphone, Zap } from "lucide-react";
+import { AboutConfig } from "../types";
 
 interface AboutSectionProps {
+  aboutConfig: AboutConfig | null;
   darkMode: boolean;
 }
 
-export default function AboutSection({ darkMode }: AboutSectionProps) {
+export default function AboutSection({ aboutConfig, darkMode }: AboutSectionProps) {
   const skillCards = [
     {
       icon: <Brain className="w-5 h-5 text-purple-500" />,
-      title: "Creative Thinking",
-      desc: "Translating messy thoughts into structured core graphic brand concepts that click instantly."
+      title: "Problem Solving",
+      desc: "Analyzing complex logic challenges and designing robust, secure database schemas and state management flows."
     },
     {
-      icon: <Eye className="w-5 h-5 text-pink-500" />,
-      title: "Attention to Detail",
-      desc: "Perfect margins, kerning parameters, balanced color metrics, and surgical layouts."
+      icon: <Code2 className="w-5 h-5 text-pink-500" />,
+      title: "Clean Code",
+      desc: "Writing modular, self-documenting, and type-safe TypeScript code with industry-standard MERN architectures."
     },
     {
-      icon: <Clock className="w-5 h-5 text-amber-500" />,
-      title: "Time Management",
-      desc: "Adhering strictly to pipeline stages, rendering timelines, and quick digital handoffs."
+      icon: <Smartphone className="w-5 h-5 text-amber-500" />,
+      title: "Responsive Development",
+      desc: "Designing fluid-grid interfaces that scale gracefully across mobile devices, tablets, and ultra-wide desktop monitors."
     },
     {
       icon: <Zap className="w-5 h-5 text-emerald-500" />,
-      title: "Fast Delivery",
-      desc: "High velocity iterations without compromising graphic asset fidelity."
+      title: "Performance Optimization",
+      desc: "Optimizing bundle sizes, implementing lazy-loading, and tuning API response times for sub-second page loads."
     }
   ];
 
@@ -41,7 +43,7 @@ export default function AboutSection({ darkMode }: AboutSectionProps) {
             My Philosophy
           </span>
           <h2 className={`font-sans text-4xl sm:text-5xl font-extrabold tracking-tight ${darkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
-            Creating Visual Stories Through Design & Code
+            Crafting Modern Software Experiences with Clean Code &amp; Creative Design
           </h2>
         </div>
 
@@ -61,8 +63,8 @@ export default function AboutSection({ darkMode }: AboutSectionProps) {
                 referrerPolicy="no-referrer"
               />
               <div className="absolute bottom-4 left-4 right-4 p-5 rounded-[1.5rem] bg-white/40 backdrop-blur-md border border-white/50 text-slate-800 dark:text-purple-100 dark:bg-slate-950/50 dark:border-white/10">
-                <span className="text-[10px] uppercase font-bold tracking-wider text-[#7C5D99] dark:text-[#FF9B71]">Designer Mood</span>
-                <p className={`text-xs italic font-serif mt-1 ${darkMode ? "text-purple-200" : "text-[#4A3B52]"}`}>"Simplicity is the ultimate sophistication. I design high-vibe spaces for modern digital products."</p>
+                <span className="text-[10px] uppercase font-bold tracking-wider text-[#7C5D99] dark:text-[#FF9B71]">Engineering Mind</span>
+                <p className={`text-xs italic font-serif mt-1 ${darkMode ? "text-purple-200" : "text-[#4A3B52]"}`}>"Design is not just what it looks like and feels like. Design is how it works."</p>
               </div>
             </div>
           </div>
@@ -70,11 +72,11 @@ export default function AboutSection({ darkMode }: AboutSectionProps) {
           {/* Right Block - Graphic text content */}
           <div className="lg:col-span-7 flex flex-col justify-center">
             <h3 className={`font-sans text-2xl sm:text-3xl font-bold mb-6 tracking-tight leading-tight ${darkMode ? "text-purple-200" : "text-[#4A3B52]"}`}>
-              I'm a passionate Full Stack Developer and Graphic Designer who enjoys creating responsive websites, modern user interfaces, and scalable web applications.
+              {aboutConfig?.heroTitle || "Full Stack Developer specializing in robust web architectures, MERN development, and exquisite user experiences."}
             </h3>
             
             <p className={`text-base sm:text-lg leading-relaxed mb-6 ${darkMode ? "text-purple-100/70" : "text-[#6B5A78]"}`}>
-              I specialize in the MERN Stack and combine technical expertise with creative design to build digital experiences that are both functional and visually engaging. I'm always eager to learn, collaborate, and turn innovative ideas into impactful solutions.
+              {aboutConfig?.aboutDescription || "I build scalable backends with Node.js, Express, and MongoDB, and compose beautiful, high-performance frontends with React and Tailwind CSS. Backed by solid knowledge in security (JWT, secure routing) and cloud database systems (Firestore, Firebase), I engineer digital platforms that are both lightning-fast and highly secure."}
             </p>
 
             <div className="mb-8">
@@ -109,6 +111,107 @@ export default function AboutSection({ darkMode }: AboutSectionProps) {
                   </p>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Experience Timeline */}
+        <div className="mt-24 border-t border-purple-100/10 dark:border-purple-950/20 pt-16">
+          <div className="text-center mb-12">
+            <span className="text-xs font-bold uppercase tracking-widest block mb-2 text-[#FF9B71]">
+              My Career Journey
+            </span>
+            <h3 className={`font-sans text-3xl font-extrabold tracking-tight ${darkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
+              Experience Timeline
+            </h3>
+          </div>
+
+          <div className="relative max-w-4xl mx-auto pl-6 border-l-2 border-[#7C5D99]/20 dark:border-purple-950/50 space-y-12">
+            {/* Item 1 */}
+            <div className="relative group">
+              {/* Timeline marker */}
+              <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[#7C5D99] border-2 border-white dark:border-slate-950 shadow-md group-hover:scale-125 group-hover:bg-[#FF9B71] transition-all duration-300" />
+              
+              <div className={`p-6 rounded-[1.5rem] border transition-all duration-300 ${
+                darkMode
+                  ? "bg-purple-950/25 border-purple-900/20 hover:bg-purple-950/35"
+                  : "bg-white/50 border-white/80 shadow-xs hover:shadow-md"
+              }`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h4 className={`font-sans font-bold text-lg ${darkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
+                      Freelance Full Stack Developer
+                    </h4>
+                    <span className="text-xs font-medium text-[#FF9B71]">Remote / Self-Employed</span>
+                  </div>
+                  <span className={`text-xs px-3 py-1 rounded-full font-mono font-bold shrink-0 self-start sm:self-center ${
+                    darkMode ? "bg-slate-900 text-purple-300" : "bg-[#E0D7FF]/60 text-[#7C5D99]"
+                  }`}>
+                    2024 - PRESENT
+                  </span>
+                </div>
+                <p className={`text-sm leading-relaxed ${darkMode ? "text-purple-200/70" : "text-[#6B5A78]"}`}>
+                  Designing, building, and deploying scalable full-stack web applications for international clients. Designing MongoDB/Firestore database models, engineering secure Express backends with JWT authentication and CORS configurations, and coding modular React user interfaces with seamless client-side state integration.
+                </p>
+              </div>
+            </div>
+
+            {/* Item 2 */}
+            <div className="relative group">
+              {/* Timeline marker */}
+              <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[#7C5D99] border-2 border-white dark:border-slate-950 shadow-md group-hover:scale-125 group-hover:bg-[#FF9B71] transition-all duration-300" />
+              
+              <div className={`p-6 rounded-[1.5rem] border transition-all duration-300 ${
+                darkMode
+                  ? "bg-purple-950/25 border-purple-900/20 hover:bg-purple-950/35"
+                  : "bg-white/50 border-white/80 shadow-xs hover:shadow-md"
+              }`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h4 className={`font-sans font-bold text-lg ${darkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
+                      Full Stack Development Internship
+                    </h4>
+                    <span className="text-xs font-medium text-[#FF9B71]">Software Solutions Inc.</span>
+                  </div>
+                  <span className={`text-xs px-3 py-1 rounded-full font-mono font-bold shrink-0 self-start sm:self-center ${
+                    darkMode ? "bg-slate-900 text-purple-300" : "bg-[#E0D7FF]/60 text-[#7C5D99]"
+                  }`}>
+                    2023 - 2024
+                  </span>
+                </div>
+                <p className={`text-sm leading-relaxed ${darkMode ? "text-purple-200/70" : "text-[#6B5A78]"}`}>
+                  Developed responsive web application layouts using React, Redux, and Tailwind CSS. Implemented clean client-side routes, integrated third-party RESTful APIs, optimized asset delivery times, and participated in Git-based agile sprint environments.
+                </p>
+              </div>
+            </div>
+
+            {/* Item 3 */}
+            <div className="relative group">
+              {/* Timeline marker */}
+              <div className="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[#7C5D99] border-2 border-white dark:border-slate-950 shadow-md group-hover:scale-125 group-hover:bg-[#FF9B71] transition-all duration-300" />
+              
+              <div className={`p-6 rounded-[1.5rem] border transition-all duration-300 ${
+                darkMode
+                  ? "bg-purple-950/25 border-purple-900/20 hover:bg-purple-950/35"
+                  : "bg-white/50 border-white/80 shadow-xs hover:shadow-md"
+              }`}>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h4 className={`font-sans font-bold text-lg ${darkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
+                      Freelance Graphic Designer
+                    </h4>
+                    <span className="text-xs font-medium text-[#FF9B71]">Self-Employed</span>
+                  </div>
+                  <span className={`text-xs px-3 py-1 rounded-full font-mono font-bold shrink-0 self-start sm:self-center ${
+                    darkMode ? "bg-slate-900 text-purple-300" : "bg-[#E0D7FF]/60 text-[#7C5D99]"
+                  }`}>
+                    2021 - 2023
+                  </span>
+                </div>
+                <p className={`text-sm leading-relaxed ${darkMode ? "text-purple-200/70" : "text-[#6B5A78]"}`}>
+                  Crafted high-fidelity brand identities, typographic systems, vector assets, and promotional assets for startups and creator agencies. Collaborated with front-end developers to transition Photoshop and Figma prototypes into working design environments.
+                </p>
+              </div>
             </div>
           </div>
         </div>

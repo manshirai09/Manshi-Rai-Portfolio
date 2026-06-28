@@ -1,15 +1,21 @@
 import React, { useState, useEffect } from "react";
-import { Sparkles, ArrowUpRight, Github, Instagram, Linkedin, MessageSquare, Youtube, Mail } from "lucide-react";
+import { Sparkles, ArrowUpRight, Github, Instagram, Linkedin, MessageSquare, Youtube, Mail, FileDown } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import ProfilePhoto from "./ProfilePhoto";
 
+import { AboutConfig, ResumeConfig } from "../types";
+
 interface HeroSectionProps {
+  aboutConfig: AboutConfig | null;
+  resumeConfig: ResumeConfig | null;
   darkMode: boolean;
   onViewWork: () => void;
   onLetTalk: () => void;
+  onHireMeClick: () => void;
+  onBookingClick: () => void;
 }
 
-export default function HeroSection({ darkMode, onViewWork, onLetTalk }: HeroSectionProps) {
+export default function HeroSection({ aboutConfig, resumeConfig, darkMode, onViewWork, onLetTalk, onHireMeClick, onBookingClick }: HeroSectionProps) {
   const [videoError, setVideoError] = useState(false);
   const [currentKeywordIndex, setCurrentKeywordIndex] = useState(0);
 
@@ -120,18 +126,15 @@ export default function HeroSection({ darkMode, onViewWork, onLetTalk }: HeroSec
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-[#FF9B71] animate-pulse" />
-            <span>Hello, I'm Manshi 👋</span>
+            <span>Hello, I'm {aboutConfig?.name || "Manshi"} 👋</span>
           </motion.div>
 
           {/* Primary High-Contrast Heading */}
           <motion.h1 
             variants={itemVariants}
-            className="font-sans text-5xl sm:text-6.5xl md:text-7xl font-extrabold tracking-tight text-[#4A3B52] dark:text-purple-100 leading-[1.08] mb-4"
+            className="font-sans text-4xl sm:text-5.5xl md:text-6xl font-extrabold tracking-tight text-[#4A3B52] dark:text-purple-100 leading-[1.08] mb-4"
           >
-            Graphic Designer & <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7C5D99] via-[#E879F9] to-[#FF9B71] dark:bg-none dark:text-white">
-              Full Stack Developer
-            </span>
+            {aboutConfig?.heroTitle || "Full Stack Developer & Graphic Designer"}
           </motion.h1>
 
           {/* Specializations Carousel Switcher */}
@@ -160,35 +163,63 @@ export default function HeroSection({ darkMode, onViewWork, onLetTalk }: HeroSec
               darkMode ? "text-purple-100/60" : "text-[#6B5A78]"
             }`}
           >
-            Creating beautiful designs and building digital experiences. Specialized in branding visual systems, interactive UI/UX environments, and multi-threaded backend databases.
+            {aboutConfig?.heroDescription || "Full Stack Developer & Graphic Designer specializing in scalable MERN applications, responsive user interfaces, RESTful APIs, and modern digital experiences."}
           </motion.p>
 
           {/* Interactive CTA button board */}
           <motion.div 
             variants={itemVariants}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto flex-wrap"
           >
             <button
-              id="hero-btn-work"
-              onClick={onViewWork}
-              className="px-8 py-3.5 bg-[#7C5D99] text-white rounded-full font-semibold shadow-lg shadow-purple-200 dark:shadow-purple-950/20 hover:scale-105 hover:bg-[#8A6ba7] transition-all duration-300 text-center flex items-center justify-center gap-2 group cursor-pointer"
+              id="hero-btn-hire"
+              onClick={onHireMeClick}
+              className="px-8 py-3.5 bg-linear-to-r from-purple-500 via-pink-500 to-amber-500 text-white rounded-full font-extrabold shadow-lg shadow-purple-500/25 hover:scale-105 hover:opacity-90 transition-all duration-300 text-center flex items-center justify-center gap-2 group cursor-pointer"
             >
-              <span>View My Work</span>
-              <ArrowUpRight className="w-4 h-4 text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
+              <Sparkles className="w-4 h-4 text-amber-200 animate-pulse" />
+              <span>Hire Me</span>
             </button>
 
             <button
-              id="hero-btn-talk"
-              onClick={onLetTalk}
+              id="hero-btn-book"
+              onClick={onBookingClick}
               className={`px-8 py-3.5 rounded-full text-sm font-semibold border cursor-pointer text-center flex items-center justify-center gap-2 transition-all duration-300 backdrop-blur-md ${
                 darkMode
-                  ? "bg-purple-950/20 border-white/10 text-purple-200 hover:bg-purple-950/40"
-                  : "bg-white/40 border-white/50 text-[#7C5D99] hover:bg-white/70 shadow-xs"
+                  ? "bg-purple-950/40 border-purple-800/40 text-purple-200 hover:bg-purple-950/60"
+                  : "bg-purple-50/70 border-purple-100 text-[#7C5D99] hover:bg-purple-100/40 shadow-xs"
               }`}
             >
-              <MessageSquare className="w-4 h-4 text-[#FF9B71]" />
-              <span>Let’s Talk</span>
+              <span>Schedule Call</span>
             </button>
+
+            <button
+              id="hero-btn-work"
+              onClick={onViewWork}
+              className={`px-8 py-3.5 rounded-full text-sm font-semibold border cursor-pointer text-center flex items-center justify-center gap-2 transition-all duration-300 backdrop-blur-md ${
+                darkMode
+                  ? "bg-slate-900 border-purple-950 text-purple-300 hover:bg-slate-800"
+                  : "bg-white/50 border-[#E0D7FF] text-[#7C5D99] hover:bg-white/80 shadow-xs"
+              }`}
+            >
+              <span>View My Work</span>
+              <ArrowUpRight className="w-4 h-4 text-pink-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
+            </button>
+
+            {resumeConfig?.resumeUrl && (
+              <a
+                href={resumeConfig.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`px-8 py-3.5 rounded-full text-sm font-semibold border cursor-pointer text-center flex items-center justify-center gap-2 transition-all duration-300 backdrop-blur-md hover:scale-105 ${
+                  darkMode
+                    ? "bg-linear-to-r from-purple-950/40 to-pink-950/15 border-purple-800/30 text-purple-200 hover:bg-purple-950/60"
+                    : "bg-[#E0D7FF]/30 border-[#E0D7FF]/60 text-[#7C5D99] hover:bg-white hover:border-[#7C5D99] shadow-xs"
+                }`}
+              >
+                <FileDown className="w-4 h-4 text-pink-500" />
+                <span>Resume</span>
+              </a>
+            )}
           </motion.div>
 
           {/* Social rails networking panel */}
@@ -201,20 +232,19 @@ export default function HeroSection({ darkMode, onViewWork, onLetTalk }: HeroSec
             </span>
             <div className="flex gap-4">
               {[
-                { icon: <Linkedin className="w-4 h-4" />, href: "https://www.linkedin.com/in/manshi-rai09/", label: "LinkedIn" },
+                { icon: <Linkedin className="w-4 h-4" />, href: aboutConfig?.socials?.linkedin || "https://www.linkedin.com/in/manshi-rai09/", label: "LinkedIn" },
                 { 
                   icon: (
                     <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                       <path d="M8.228 15.01c.49 0 .855-.094 1.097-.281.24-.188.362-.489.362-.904 0-.38-.114-.66-.341-.838-.228-.178-.58-.267-1.058-.267H5.663v2.29H8.23zm-.233-4.112c.384 0 .685-.081.905-.244.22-.164.331-.416.331-.756 0-.335-.111-.571-.332-.705-.221-.135-.55-.202-.988-.202H5.663v1.907H7.995zM4 3h5.185c1.192 0 2.115.263 2.766.79.651.526.977 1.258.977 2.193 0 .692-.191 1.272-.573 1.74-.383.468-.908.795-1.576.982.842.192 1.487.587 1.936 1.185.45.597.674 1.353.674 2.268 0 1.077-.354 1.937-1.062 2.581C11.699 15.657 10.662 16 9.28 16H4V3zm15.402 6.78c.451 0 .848.077 1.19.231.343.154.622.378.837.673.215.295.367.653.456 1.073.09.421.127.893.111 1.417h-4.908c.026.541.173.961.442 1.261.269.3.655.45 1.157.45.385 0 .7-.063.948-.189.247-.126.471-.341.67-.645l1.047.669c-.332.533-.768.941-1.306 1.222C19.37 16.142 18.665 16.275 17.8 16.275c-.808 0-1.503-.153-2.083-.459-.58-.306-1.046-.732-1.398-1.278-.352-.546-.612-1.188-.781-1.927-.168-.738-.252-1.528-.252-2.371 0-.87.09-1.666.271-2.389.181-.722.457-1.328.828-1.817.371-.489.835-.858 1.39-1.107.556-.25 1.205-.374 1.947-.374.717 0 1.341.118 1.872.353.531.235.973.567 1.326.996.353.429.615.938.786 1.528.17.59.242 1.229.215 1.916H15.69c.007-.492.13-.88.371-1.164.24-.284.593-.426 1.057-.426zm-.124-2.146c-.366 0-.663.11-.893.331-.23.22-.38.544-.45.972h2.646c-.015-.436-.128-.767-.341-.993-.213-.226-.532-.34-.962-.34z M14 5h7v1h-7V5z" />
                     </svg>
                   ), 
-                  href: "https://www.behance.net/raisahab6", 
+                  href: aboutConfig?.socials?.behance || "https://www.behance.net/raisahab6", 
                   label: "Behance" 
                 },
-                { icon: <Instagram className="w-4 h-4" />, href: "https://www.instagram.com/rai_developer09?igsh=MTQ3dnIwcjFmeno1MA==", label: "Instagram" },
-                { icon: <Youtube className="w-4 h-4" />, href: "https://youtube.com/@rai_developer09?si=vLeqJnnGwplsWltx", label: "YouTube" },
-                { icon: <Github className="w-4 h-4" />, href: "https://github.com/manshirai09", label: "GitHub" },
-                { icon: <Mail className="w-4 h-4" />, href: "mailto:er.manshirai@gmail.com", label: "Email" },
+                { icon: <Instagram className="w-4 h-4" />, href: aboutConfig?.socials?.instagram || "https://www.instagram.com/rai_developer09?igsh=MTQ3dnIwcjFmeno1MA==", label: "Instagram" },
+                { icon: <Github className="w-4 h-4" />, href: aboutConfig?.socials?.github || "https://github.com/manshirai09", label: "GitHub" },
+                { icon: <Mail className="w-4 h-4" />, href: `mailto:${aboutConfig?.email || "er.manshirai@gmail.com"}`, label: "Email" },
               ].map((social, i) => (
                 <a
                   key={i}

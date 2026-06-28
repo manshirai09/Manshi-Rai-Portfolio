@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { Sun, Moon, Database, Menu, X, Layers } from "lucide-react";
+import { Sun, Moon, Database, Menu, X, Layers, FileDown } from "lucide-react";
+import { ResumeConfig } from "../types";
 
 interface NavbarProps {
+  resumeConfig: ResumeConfig | null;
   darkMode: boolean;
   setDarkMode: (val: boolean) => void;
   showAdmin: boolean;
   setShowAdmin: (val: boolean) => void;
+  onHireMeClick: () => void;
+  onBookingClick: () => void;
 }
 
-export default function Navbar({ darkMode, setDarkMode, showAdmin, setShowAdmin }: NavbarProps) {
+export default function Navbar({ resumeConfig, darkMode, setDarkMode, showAdmin, setShowAdmin, onHireMeClick, onBookingClick }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -66,7 +70,44 @@ export default function Navbar({ darkMode, setDarkMode, showAdmin, setShowAdmin 
         </div>
 
         {/* Action Controls */}
-        <div className="hidden sm:flex items-center gap-4">
+        <div className="hidden sm:flex items-center gap-3">
+          {/* Schedule Meeting / Book call */}
+          <button
+            onClick={onBookingClick}
+            className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all border duration-300 cursor-pointer ${
+              darkMode
+                ? "bg-slate-900 border-purple-800/40 text-purple-300 hover:bg-purple-900/30"
+                : "bg-purple-50/60 border-purple-100 text-[#7C5D99] hover:bg-purple-100/40"
+            }`}
+          >
+            <span>Schedule Meeting</span>
+          </button>
+
+          {/* Hire Me CTA Button */}
+          <button
+            onClick={onHireMeClick}
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wide transition-all duration-300 cursor-pointer bg-linear-to-r from-purple-500 via-pink-500 to-amber-500 hover:opacity-90 text-white shadow-lg shadow-purple-500/10 hover:scale-105"
+          >
+            <Sun className="w-3.5 h-3.5 text-amber-200 animate-spin" style={{ animationDuration: '6s' }} />
+            <span>Hire Me</span>
+          </button>
+
+          {resumeConfig?.resumeUrl && (
+            <a
+              href={resumeConfig.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all border duration-300 cursor-pointer ${
+                darkMode
+                  ? "bg-purple-950/20 border-purple-800/30 text-purple-300 hover:bg-purple-900/40 hover:text-white"
+                  : "bg-[#E0D7FF]/35 border-[#E0D7FF] text-[#7C5D99] hover:bg-white"
+              }`}
+            >
+              <FileDown className="w-3.5 h-3.5 text-pink-400" />
+              <span>Resume</span>
+            </a>
+          )}
+
           {/* Admin Database View Switcher */}
           <button
             id="nav-btn-admin"
@@ -138,6 +179,36 @@ export default function Navbar({ darkMode, setDarkMode, showAdmin, setShowAdmin 
             </a>
           ))}
           <div className="h-px bg-purple-100/20 my-2" />
+          <button
+            onClick={() => {
+              onHireMeClick();
+              setMobileMenuOpen(false);
+            }}
+            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-extrabold bg-linear-to-r from-purple-500 via-pink-500 to-amber-500 text-white border-transparent"
+          >
+            <span>Hire Me Inquiry</span>
+          </button>
+          <button
+            onClick={() => {
+              onBookingClick();
+              setMobileMenuOpen(false);
+            }}
+            className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border text-sm font-semibold bg-slate-900 border-purple-800/40 text-purple-300"
+          >
+            <span>Schedule Meeting</span>
+          </button>
+          {resumeConfig?.resumeUrl && (
+            <a
+              href={resumeConfig.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg border text-sm font-semibold tracking-wide bg-linear-to-r from-purple-900 to-slate-900 text-purple-200 border-purple-800/40"
+            >
+              <FileDown className="w-4 h-4 text-pink-500" />
+              <span>Download Resume</span>
+            </a>
+          )}
           <button
             onClick={() => {
               setShowAdmin(!showAdmin);

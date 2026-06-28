@@ -6,6 +6,7 @@ import {
   FolderOpen, Globe, Compass, Cpu, Hexagon, Shield, Zap, Layers, Crown, Terminal
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import ProjectDetailModal from "./ProjectDetailModal";
 
 interface ProjectsSectionProps {
   projects: Project[];
@@ -47,20 +48,9 @@ const cardVariants = {
   },
 };
 
-const partnerBrands = [
-  { name: "Aura Aesthetics", icon: <Sparkles className="w-5 h-5 text-purple-400" />, desc: "Creative Overhaul" },
-  { name: "Metanoia Studio", icon: <Layers className="w-5 h-5 text-pink-400" />, desc: "Brand Systems" },
-  { name: "Vapor & Fluid", icon: <Compass className="w-5 h-5 text-amber-400" />, desc: "3D Motion Labs" },
-  { name: "Elysian Agency", icon: <Globe className="w-5 h-5 text-teal-400" />, desc: "Global Identity" },
-  { name: "Cortex Motion", icon: <Cpu className="w-5 h-5 text-blue-400" />, desc: "Visual Computing" },
-  { name: "Opal Interiors", icon: <Hexagon className="w-5 h-5 text-orange-400" />, desc: "Spatial Design" },
-  { name: "Ethos Premium", icon: <Shield className="w-5 h-5 text-emerald-400" />, desc: "Premium Strategy" },
-  { name: "Pulse Graphics", icon: <Zap className="w-5 h-5 text-violet-400" />, desc: "Cinema Overhaul" },
-  { name: "Crown Agency", icon: <Crown className="w-5 h-5 text-yellow-500" />, desc: "Creative Partner" }
-];
-
 export default function ProjectsSection({ projects, darkMode, onAddProject, onDeleteProject }: ProjectsSectionProps) {
   const [activeCategory, setActiveCategory] = useState<"marketing-dev" | "design-art">("marketing-dev");
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   
   // Modal states
   const [modalOpen, setModalOpen] = useState(false);
@@ -298,7 +288,8 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                   <motion.div
                     key={project.id}
                     variants={cardVariants}
-                    className={`group flex flex-col rounded-[2rem] overflow-hidden border transition-all duration-500 relative ${
+                    onClick={() => setSelectedProject(project)}
+                    className={`group flex flex-col rounded-[2rem] overflow-hidden border transition-all duration-500 relative cursor-pointer ${
                       darkMode
                         ? "bg-slate-900/40 border-purple-950/70 hover:bg-slate-950/80 hover:border-purple-900"
                         : "bg-white/40 border-white/55 hover:bg-white shadow-md shadow-purple-100/30 border-4 border border-white hover:border-[#E0D7FF]"
@@ -389,6 +380,7 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                               href={project.url}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
                               className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] font-extrabold tracking-wider uppercase transition-all duration-300 border ${
                                 darkMode
                                   ? "bg-linear-to-r from-purple-500/20 to-pink-500/20 border-purple-500/40 text-purple-100 hover:bg-purple-500/30 hover:scale-102"
@@ -407,6 +399,7 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                               href={project.github}
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
                               className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] font-extrabold tracking-wider uppercase transition-all duration-300 border ${
                                 darkMode
                                   ? "border-purple-950/80 bg-slate-950/40 text-purple-300 hover:bg-slate-950 hover:text-white"
@@ -421,6 +414,7 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                               href="https://github.com/manshirai"
                               target="_blank"
                               rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
                               className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[11px] font-extrabold tracking-wider uppercase transition-all duration-300 border border-transparent text-slate-500`}
                             >
                               <Github className="w-3.5 h-3.5 text-slate-400" />
@@ -455,7 +449,8 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                     <motion.div
                       key={project.id}
                       variants={cardVariants}
-                      className={`group flex flex-col rounded-[2.5rem] overflow-hidden border transition-all duration-500 relative ${
+                      onClick={() => setSelectedProject(project)}
+                      className={`group flex flex-col rounded-[2.5rem] overflow-hidden border transition-all duration-500 relative cursor-pointer ${
                         darkMode
                           ? "bg-slate-900/40 border-purple-950/70 hover:bg-slate-950/80"
                           : "bg-white/40 border-white/55 hover:bg-white shadow-md shadow-purple-100/30 border-4 border-white hover:shadow-lg hover:shadow-purple-100/45"
@@ -539,6 +534,7 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                                 href={project.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
                                 className={`w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-xs font-bold transition-all duration-300 border ${
                                   darkMode
                                     ? "bg-purple-950/40 border-purple-900/60 text-purple-200 hover:bg-[#7C5D99] hover:text-white"
@@ -584,7 +580,7 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                     </div>
 
                     <a
-                      href="https://drive.google.com/drive/folders/1_f-P8n9Xf0xT_qP7Vz0Ww19jE2p5q3kL"
+                      href="https://drive.google.com/drive/folders/1Vumj54O_WjZJKTfa0kO5QJYCrsspnX_h"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-8 py-4 rounded-2xl bg-linear-to-r from-purple-500 to-pink-500 text-white font-bold text-xs tracking-wider uppercase shadow-xl hover:shadow-purple-500/10 transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2 w-full md:w-auto text-center cursor-pointer"
@@ -600,58 +596,12 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
           </AnimatePresence>
         </div>
 
-        {/* Ticker marquee partner section */}
-        <div className="mt-32 pt-16 border-t border-purple-100/10">
-          <div className="text-center mb-10 max-w-2xl mx-auto">
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-widest uppercase mb-3 ${
-              darkMode ? "bg-purple-500/10 text-[#FF9B71] border border-purple-500/20" : "bg-[#E0D7FF]/60 text-[#7C5D99] border border-[#E0D7FF]"
-            }`}>
-              Collaborations &amp; Studio Clients
-            </span>
-            <h3 className={`font-sans text-2xl sm:text-3xl font-extrabold tracking-tight ${darkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
-              Trusted by Progressive Brands and Creative Co-Labs
-            </h3>
-            <p className={`text-xs mt-2 ${darkMode ? "text-purple-300/50" : "text-[#6B5A78]"}`}>
-              Leading industry operators and dynamic visionaries we've worked with to build memorable interactive experiences.
-            </p>
-          </div>
-
-          <div className="relative w-full overflow-hidden py-4">
-            <div className={`absolute left-0 top-0 bottom-0 w-16 sm:w-32 bg-linear-to-r ${
-              darkMode ? "from-[#1E1226] to-transparent" : "from-[#FAF7FF] to-transparent"
-            } z-20 pointer-events-none`} />
-            <div className={`absolute right-0 top-0 bottom-0 w-16 sm:w-32 bg-linear-to-l ${
-              darkMode ? "from-[#1E1226] to-transparent" : "from-[#FAF7FF] to-transparent"
-            } z-20 pointer-events-none`} />
-
-            <div className="flex animate-marquee gap-6 whitespace-nowrap">
-              {[...partnerBrands, ...partnerBrands].map((partner, index) => (
-                <div
-                  key={index}
-                  className={`inline-flex items-center gap-3.5 px-6 py-4 rounded-2xl border transition-all duration-300 shrink-0 ${
-                    darkMode
-                      ? "bg-slate-900/50 border-purple-950/60 hover:bg-slate-950/80 hover:border-[#7C5D99]/40"
-                      : "bg-white/40 border-white/60 hover:bg-white shadow-xs shadow-purple-100 hover:shadow-md hover:border-purple-200"
-                  }`}
-                >
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                    darkMode ? "bg-purple-950/40 border border-purple-900/30" : "bg-[#E0D7FF]/30 border border-[#E0D7FF]/40"
-                  }`}>
-                    {partner.icon}
-                  </div>
-                  <div className="text-left">
-                    <span className={`text-sm font-bold block ${darkMode ? "text-purple-200" : "text-[#4A3B52]"}`}>
-                      {partner.name}
-                    </span>
-                    <span className={`text-[10px] uppercase tracking-wider font-extrabold block ${darkMode ? "text-purple-300/40" : "text-[#FF9B71]"}`}>
-                      {partner.desc}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Project Detailed Case Study Modal */}
+        <ProjectDetailModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+          darkMode={darkMode}
+        />
 
         {/* Modal dialog for adding custom CMS projects */}
         {modalOpen && (

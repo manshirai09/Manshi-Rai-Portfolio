@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { Mail, Phone, MapPin, Send, CheckCircle, Sparkles, MessageSquare, Linkedin, Instagram, Github, Youtube } from "lucide-react";
+import { AboutConfig } from "../types";
 
 interface ContactSectionProps {
+  aboutConfig: AboutConfig | null;
   darkMode: boolean;
   onSubmitMessage: (msg: { name: string; email: string; subject: string; message: string }) => Promise<boolean>;
 }
 
-export default function ContactSection({ darkMode, onSubmitMessage }: ContactSectionProps) {
+export default function ContactSection({ aboutConfig, darkMode, onSubmitMessage }: ContactSectionProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -55,11 +57,11 @@ export default function ContactSection({ darkMode, onSubmitMessage }: ContactSec
           {/* Left Column: Contact info & Interactive Vector Layout */}
           <div className="lg:col-span-12 xl:col-span-5 flex flex-col justify-between">
             <div className="flex flex-col gap-6">
-              <h3 className={`font-sans text-2xl sm:text-3xl font-light tracking-tight ${darkMode ? "text-purple-200" : "text-[#8A7697]"}`}>
-                Let’s co-create beautiful things.
+              <h3 className={`font-sans text-2xl sm:text-3xl font-light tracking-tight ${darkMode ? "text-purple-200" : "text-[#4A3B52]"}`}>
+                Let’s build something incredible.
               </h3>
               <p className={`text-sm leading-relaxed ${darkMode ? "text-purple-300/60" : "text-[#6B5A78]"}`}>
-                Have an artistic dream, a mobile app visual query, or branding packaging overhaul? Drop me a message! I answer usually within 24 hours with custom ideas.
+                Looking to collaborate on a full-stack web application, custom software integration, or responsive user interface workflow? Drop me a line below or send an email directly. I usually respond within 24 hours.
               </p>
 
               {/* Decorative List */}
@@ -68,14 +70,14 @@ export default function ContactSection({ darkMode, onSubmitMessage }: ContactSec
                   { 
                     icon: <Mail className="w-4 h-4 text-[#7C5D99]" />, 
                     label: "Email Directly", 
-                    val: "er.manshirai@gmail.com",
-                    href: "mailto:er.manshirai@gmail.com"
+                    val: aboutConfig?.email || "er.manshirai@gmail.com",
+                    href: `mailto:${aboutConfig?.email || "er.manshirai@gmail.com"}`
                   },
                   { 
                     icon: <Phone className="w-4 h-4 text-[#FF9B71]" />, 
                     label: "Call / WhatsApp", 
-                    val: "+91 79744 99447",
-                    href: "https://wa.me/917974499447"
+                    val: aboutConfig?.phone || "+91-7974499447",
+                    href: aboutConfig?.phone ? `tel:${aboutConfig.phone}` : "tel:+917974499447"
                   },
                   { 
                     icon: <MapPin className="w-4 h-4 text-[#7C5D99]" />, 
@@ -123,19 +125,18 @@ export default function ContactSection({ darkMode, onSubmitMessage }: ContactSec
                 </span>
                 <div className="flex flex-wrap gap-2.5">
                   {[
-                    { icon: <Linkedin className="w-4 h-4" />, href: "https://www.linkedin.com/in/manshi-rai09/", label: "LinkedIn" },
+                    { icon: <Linkedin className="w-4 h-4" />, href: aboutConfig?.socials?.linkedin || "https://www.linkedin.com/in/manshi-rai09/", label: "LinkedIn" },
                     { 
                       icon: (
                         <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                           <path d="M8.228 15.01c.49 0 .855-.094 1.097-.281.24-.188.362-.489.362-.904 0-.38-.114-.66-.341-.838-.228-.178-.58-.267-1.058-.267H5.663v2.29H8.23zm-.233-4.112c.384 0 .685-.081.905-.244.22-.164.331-.416.331-.756 0-.335-.111-.571-.332-.705-.221-.135-.55-.202-.988-.202H5.663v1.907H7.995zM4 3h5.185c1.192 0 2.115.263 2.766.79.651.526.977 1.258.977 2.193 0 .692-.191 1.272-.573 1.74-.383.468-.908.795-1.576.982.842.192 1.487.587 1.936 1.185.45.597.674 1.353.674 2.268 0 1.077-.354 1.937-1.062 2.581C11.699 15.657 10.662 16 9.28 16H4V3zm15.402 6.78c.451 0 .848.077 1.19.231.343.154.622.378.837.673.215.295.367.653.456 1.073.09.421.127.893.111 1.417h-4.908c.026.541.173.961.442 1.261.269.3.655.45 1.157.45.385 0 .7-.063.948-.189.247-.126.471-.341.67-.645l1.047.669c-.332.533-.768.941-1.306 1.222C19.37 16.142 18.665 16.275 17.8 16.275c-.808 0-1.503-.153-2.083-.459-.58-.306-1.046-.732-1.398-1.278-.352-.546-.612-1.188-.781-1.927-.168-.738-.252-1.528-.252-2.371 0-.87.09-1.666.271-2.389.181-.722.457-1.328.828-1.817.371-.489.835-.858 1.39-1.107.556-.25 1.205-.374 1.947-.374.717 0 1.341.118 1.872.353.531.235.973.567 1.326.996.353.429.615.938.786 1.528.17.59.242 1.229.215 1.916H15.69c.007-.492.13-.88.371-1.164.24-.284.593-.426 1.057-.426zm-.124-2.146c-.366 0-.663.11-.893.331-.23.22-.38.544-.45.972h2.646c-.015-.436-.128-.767-.341-.993-.213-.226-.532-.34-.962-.34z M14 5h7v1h-7V5z" />
                         </svg>
                       ), 
-                      href: "https://www.behance.net/raisahab6", 
+                      href: aboutConfig?.socials?.behance || "https://www.behance.net/raisahab6", 
                       label: "Behance" 
                     },
-                    { icon: <Instagram className="w-4 h-4" />, href: "https://www.instagram.com/rai_developer09?igsh=MTQ3dnIwcjFmeno1MA==", label: "Instagram" },
-                    { icon: <Youtube className="w-4 h-4" />, href: "https://youtube.com/@rai_developer09?si=vLeqJnnGwplsWltx", label: "YouTube" },
-                    { icon: <Github className="w-4 h-4" />, href: "https://github.com/manshirai09", label: "GitHub" },
+                    { icon: <Instagram className="w-4 h-4" />, href: aboutConfig?.socials?.instagram || "https://www.instagram.com/rai_developer09?igsh=MTQ3dnIwcjFmeno1MA==", label: "Instagram" },
+                    { icon: <Github className="w-4 h-4" />, href: aboutConfig?.socials?.github || "https://github.com/manshirai09", label: "GitHub" },
                   ].map((social, i) => (
                     <a
                       key={i}
@@ -157,20 +158,37 @@ export default function ContactSection({ darkMode, onSubmitMessage }: ContactSec
               </div>
             </div>
 
-            {/* Creative decorative illustration card */}
-            <div className={`mt-8 p-6 rounded-[1.5rem] border relative overflow-hidden group ${
-              darkMode ? "bg-purple-950/15 border-purple-900/30" : "bg-white/40 border-white/50 shadow-xs"
+            {/* Availability and Opportunities Block */}
+            <div className={`mt-8 p-6 rounded-[2rem] border relative overflow-hidden group ${
+              darkMode ? "bg-purple-950/20 border-purple-900/30" : "bg-white/40 border-white/50 shadow-xs"
             }`}>
-              <div className="absolute top-[-30px] right-[-30px] w-20 h-20 rounded-full bg-[#FFD6E8]/20 blur-xs group-hover:scale-150 transition-transform duration-500 pointer-events-none" />
-              <div className="flex items-start gap-3.5 relative z-10">
-                <Sparkles className="w-5 h-5 text-[#FF9B71] shrink-0 mt-0.5 animate-bounce" />
-                <div>
-                  <h4 className={`text-xs font-bold leading-tight ${darkMode ? "text-purple-200" : "text-[#7C5D99]"}`}>
-                    Design Consultation Hours
+              <div className="absolute top-[-30px] right-[-30px] w-20 h-20 rounded-full bg-linear-to-tr from-[#7C5D99]/10 to-pink-500/10 blur-xs group-hover:scale-150 transition-transform duration-500 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-2 mb-3">
+                  <Sparkles className="w-4 h-4 text-[#FF9B71] shrink-0 animate-pulse" />
+                  <h4 className={`text-sm font-bold uppercase tracking-wider ${darkMode ? "text-purple-200" : "text-[#7C5D99]"}`}>
+                    Current Availability
                   </h4>
-                  <p className={`text-xs mt-1 font-serif leading-relaxed ${darkMode ? "text-purple-300/60" : "text-[#6B5A78]/70"}`}>
-                    Mon–Fri (10:00 AM – 6:00 PM IST). Looking forward to analyzing your branding requirements!
-                  </p>
+                </div>
+                <p className={`text-xs mb-4 leading-relaxed ${darkMode ? "text-purple-300/70" : "text-[#6B5A78]"}`}>
+                  {aboutConfig?.availability || "Available for Hire / Open for New Projects"}
+                </p>
+                
+                <span className={`text-[10px] block font-bold uppercase tracking-widest mb-2 ${darkMode ? "text-purple-300/50" : "text-[#7C5D99]/50"}`}>
+                  Open for:
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    "Full-Time Roles",
+                    "Internships",
+                    "Freelance Contracts",
+                    "Remote Opportunities"
+                  ].map((opp, idx) => (
+                    <div key={idx} className="flex items-center gap-2 text-xs font-semibold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span className={darkMode ? "text-purple-200/90" : "text-slate-700"}>{opp}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

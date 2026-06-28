@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
+import { GoogleGenAI } from "@google/genai";
 
 const PORT = 3000;
 const DB_PATH = path.join(process.cwd(), "data", "db.json");
@@ -214,6 +215,167 @@ async function startServer() {
   });
 
   // API REST Endpoints
+
+  // Admin email notification endpoint
+  app.post("/api/notify-admin", async (req, res) => {
+    const { type, clientName, email, companyName, company, country, projectType, budgetRange, timeline, preferredCommunication, description, attachmentUrl, date, time, meetingType, purpose, notes } = req.body;
+    
+    console.log(`\n============== ADMIN NOTIFICATION: ${type} ==============`);
+    console.log(`Name: ${clientName || "N/A"}`);
+    console.log(`Email: ${email || "N/A"}`);
+    if (companyName || company) console.log(`Company: ${companyName || company || "N/A"}`);
+    if (country) console.log(`Country: ${country}`);
+    if (projectType) console.log(`Project Type: ${projectType}`);
+    if (budgetRange) console.log(`Budget: ${budgetRange}`);
+    if (timeline) console.log(`Timeline: ${timeline}`);
+    if (preferredCommunication) console.log(`Preferred Comms: ${preferredCommunication}`);
+    if (date) console.log(`Date: ${date} | Time: ${time}`);
+    if (meetingType) console.log(`Meeting Type: ${meetingType}`);
+    if (purpose) console.log(`Purpose: ${purpose}`);
+    if (description || notes) console.log(`Description/Notes: ${description || notes}`);
+    if (attachmentUrl) console.log(`Attachment: ${attachmentUrl}`);
+    console.log(`=========================================================\n`);
+
+    try {
+      // Lazy load nodemailer to avoid startup crashes if missing configuration
+      const nodemailer = await import("nodemailer");
+      
+      const host = process.env.SMTP_HOST || "";
+      const user = process.env.SMTP_USER || "";
+      const pass = process.env.SMTP_PASS || "";
+      const from = process.env.SMTP_FROM || "er.manshirai@gmail.com";
+      const adminEmail = process.env.ADMIN_EMAIL || "raiisahab009@gmail.com";
+
+      if (host && user && pass) {
+        const transporter = nodemailer.createTransport({
+          host,
+          port: Number(process.env.SMTP_PORT) || 587,
+          secure: process.env.SMTP_SECURE === "true",
+          auth: { user, pass }
+        });
+
+        const htmlContent = `
+          <div style="font-family: sans-serif; padding: 24px; background-color: #FAF7FF; color: #1E1B26; border-radius: 16px; border: 1px solid #E0D7FF; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #7C5D99; margin-top: 0; font-size: 22px; font-weight: bold; border-bottom: 2px solid #FF9B71; padding-bottom: 8px;">${type} Received</h2>
+            <p style="font-size: 14px; margin-bottom: 16px;">A new action was registered on your fullstack portfolio website.</p>
+            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+              ${clientName ? `<tr><td style="padding: 8px 0; font-weight: bold; width: 150px;">Name:</td><td style="padding: 8px 0;">${clientName}</td></tr>` : ""}
+              ${email ? `<tr><td style="padding: 8px 0; font-weight: bold;">Email:</td><td style="padding: 8px 0;"><a href="mailto:${email}" style="color: #7C5D99;">${email}</a></td></tr>` : ""}
+              ${companyName || company ? `<tr><td style="padding: 8px 0; font-weight: bold;">Company:</td><td style="padding: 8px 0;">${companyName || company}</td></tr>` : ""}
+              ${country ? `<tr><td style="padding: 8px 0; font-weight: bold;">Country:</td><td style="padding: 8px 0;">${country}</td></tr>` : ""}
+              ${projectType ? `<tr><td style="padding: 8px 0; font-weight: bold;">Project Type:</td><td style="padding: 8px 0;">${projectType}</td></tr>` : ""}
+              ${budgetRange ? `<tr><td style="padding: 8px 0; font-weight: bold;">Budget Range:</td><td style="padding: 8px 0;">${budgetRange}</td></tr>` : ""}
+              ${timeline ? `<tr><td style="padding: 8px 0; font-weight: bold;">Timeline:</td><td style="padding: 8px 0;">${timeline}</td></tr>` : ""}
+              ${preferredCommunication ? `<tr><td style="padding: 8px 0; font-weight: bold;">Preferred Comms:</td><td style="padding: 8px 0;">${preferredCommunication}</td></tr>` : ""}
+              ${date ? `<tr><td style="padding: 8px 0; font-weight: bold;">Date & Time:</td><td style="padding: 8px 0;">${date} at ${time} (${meetingType})</td></tr>` : ""}
+              ${purpose ? `<tr><td style="padding: 8px 0; font-weight: bold;">Meeting Purpose:</td><td style="padding: 8px 0;">${purpose}</td></tr>` : ""}
+              ${description || notes ? `<tr><td style="padding: 8px 0; font-weight: bold; vertical-align: top;">Message/Notes:</td><td style="padding: 8px 0; line-height: 1.5; background-color: #ffffff; padding: 10px; border-radius: 8px; border: 1px solid #E0D7FF;">${description || notes}</td></tr>` : ""}
+              ${attachmentUrl ? `<tr><td style="padding: 8px 0; font-weight: bold;">Attachment:</td><td style="padding: 8px 0;"><a href="${attachmentUrl}" target="_blank" style="color: #FF9B71; font-weight: bold;">View Uploaded File</a></td></tr>` : ""}
+            </table>
+            <div style="margin-top: 24px; font-size: 11px; text-align: center; color: #6B5A78; border-top: 1px solid #E0D7FF; padding-top: 12px;">
+              Manshi Rai Fullstack CRM Platform • Auto-generated dispatch
+            </div>
+          </div>
+        `;
+
+        await transporter.sendMail({
+          from,
+          to: adminEmail,
+          subject: `[Portfolio Notification] ${type} - ${clientName || "New Event"}`,
+          html: htmlContent
+        });
+
+        console.log("Admin notified successfully via SMTP dispatch.");
+      } else {
+        console.log("SMTP not configured in local environment variables. Console log acts as local delivery.");
+      }
+    } catch (mailErr) {
+      console.error("Nodemailer dispatch failed:", mailErr);
+    }
+
+    res.json({ success: true, message: "Notification handled" });
+  });
+
+  // AI Chat Assistant utilizing Google Gemini 3.5-flash
+  app.post("/api/chat-assistant", async (req, res) => {
+    const { message, chatHistory } = req.body;
+    if (!message) {
+      return res.status(400).json({ error: "Missing message query" });
+    }
+
+    try {
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        return res.status(500).json({ error: "Gemini API key is not configured inside server credentials." });
+      }
+
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: {
+          headers: {
+            "User-Agent": "aistudio-build",
+          }
+        }
+      });
+
+      // Load dynamic database info to inject as system grounding instruction
+      const dbData = readDB();
+      const skillsText = (dbData.skills || []).map((s: any) => `${s.name}: ${s.category || ""}`).join(", ");
+      const projectsText = (dbData.projects || []).map((p: any) => `Title: ${p.title}\nCategory: ${p.category}\nDescription: ${p.description}\nTags: ${(p.tags || []).join(", ")}\nURL: ${p.url || ""}`).join("\n---\n");
+      const experienceText = (dbData.experiences || []).map((e: any) => `Company: ${e.company}\nRole: ${e.role}\nDuration: ${e.duration}\nDescription: ${e.description}\nSkills: ${(e.skills || []).join(", ")}`).join("\n---\n");
+      const statsText = (dbData.stats || []).map((s: any) => `${s.label}: ${s.value}`).join(", ");
+      const certificateText = (dbData.certificates || []).map((c: any) => `Name: ${c.title}\nIssuer: ${c.issuer}`).join("\n---\n");
+
+      const systemPrompt = `You are a helpful, extremely professional, and friendly AI chatbot representing Manshi Rai (Full Stack Developer & Graphic/UI Designer).
+You must act as a virtual representative and assistant on her personal portfolio.
+Answer any questions directly using the following official portfolio database context. Keep answers short, structured, and professional.
+
+PORTFOLIO DATABASE:
+- Representative: Manshi Rai
+- Role: Full Stack Developer, MERN Developer, UI/UX Designer, Graphic Designer
+- Location: Mumbai, Maharashtra, India
+- Stats: ${statsText}
+- Core Skills: ${skillsText}
+- Professional Experience:
+${experienceText}
+- Projects Handled:
+${projectsText}
+- Verified Certificates:
+${certificateText}
+- Available Services: Full Stack Web Development, MERN Stack Applications, REST API Development, Admin Dashboard Development, Firebase Integration, UI/UX Design, Graphic Design, Brand Identity Design
+- Availability: Open for Freelance Projects, Remote Roles, Full-Time contracts
+- Contact / Support email: er.manshirai@gmail.com
+- Contact / WhatsApp phone: +91-7974499447
+
+CRITICAL BOUNDARIES:
+- Strictly answer based ONLY on the above verified data. If someone asks about something not defined in the database, politely reply that you do not have that specific information and offer to connect them directly to Manshi.
+- DO NOT hallucinate, mock, or invent any external project links, phone numbers, emails, addresses, or clients.
+- Use clean Markdown styling (bullet points, bold text) for easy scanning.
+- If they ask to book a meeting, collaborate, or hire Manshi, gently advise them to click the prominent "Hire Me" or "Schedule Meeting" action buttons at the top of the portfolio.`;
+
+      // Formulate query using gemini-3.5-flash
+      const response = await ai.models.generateContent({
+        model: "gemini-3.5-flash",
+        contents: [
+          { role: "user", parts: [{ text: `System context: ${systemPrompt}` }] },
+          ...(chatHistory || []).map((chat: any) => ({
+            role: chat.role === "user" ? "user" : "model",
+            parts: [{ text: chat.text }]
+          })),
+          { role: "user", parts: [{ text: message }] }
+        ],
+        config: {
+          temperature: 0.7,
+        }
+      });
+
+      const reply = response.text || "I apologize, I'm currently unable to formulate a response. Please reach out to me directly!";
+      res.json({ success: true, reply });
+    } catch (err: any) {
+      console.error("Gemini Assistant error:", err);
+      res.status(500).json({ error: "Failed to query AI Assistant: " + err.message });
+    }
+  });
 
   // Fetch all portfolio data
   app.get("/api/portfolio", (_req, res) => {

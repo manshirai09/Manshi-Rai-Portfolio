@@ -1,20 +1,80 @@
 import React, { useState, useEffect } from "react";
-import { Project, Video, Stat, ContactMessage } from "../types";
-import { Trash2, MessageSquare, Briefcase, Video as VideoIcon, Plus, Save, Award, RefreshCw, XCircle, Sun, Moon, Lock, LogOut } from "lucide-react";
+import { Project, Video, Stat, ContactMessage, Certificate, Skill, AboutConfig, ResumeConfig, SettingsConfig, ProfileConfig, Experience, Education, Testimonial, FAQ } from "../types";
+import { 
+  Trash2, MessageSquare, Briefcase, Video as VideoIcon, Plus, Save, Award, 
+  RefreshCw, XCircle, Sun, Moon, Lock, LogOut, Edit, ChevronUp, ChevronDown, 
+  File, UploadCloud, Globe, Search, Check, AlertCircle, LayoutDashboard, 
+  Hammer, User, Settings, ShieldCheck, UserCheck, GraduationCap, Star, HelpCircle, TrendingUp 
+} from "lucide-react";
+
+// Import modular CMS Tab Views
+import DashboardTab from "./cms/DashboardTab";
+import ProjectsTab from "./cms/ProjectsTab";
+import VideosTab from "./cms/VideosTab";
+import SkillsTab from "./cms/SkillsTab";
+import ResumeTab from "./cms/ResumeTab";
+import AboutTab from "./cms/AboutTab";
+import SettingsTab from "./cms/SettingsTab";
+import ProfileTab from "./cms/ProfileTab";
+import ContactMessagesTab from "./cms/ContactMessagesTab";
+import ExperienceTab from "./cms/ExperienceTab";
+import EducationTab from "./cms/EducationTab";
+import TestimonialsTab from "./cms/TestimonialsTab";
+import FAQsTab from "./cms/FAQsTab";
+import SEOAnalyticsTab from "./cms/SEOAnalyticsTab";
 
 interface AdminDashboardProps {
   projects: Project[];
   videos: Video[];
   stats: Stat[];
   contacts: ContactMessage[];
+  certificates?: Certificate[];
+  skills: Skill[];
+  experiences: Experience[];
+  education: Education[];
+  testimonials: Testimonial[];
+  faqs: FAQ[];
+  aboutConfig: AboutConfig | null;
+  resumeConfig: ResumeConfig | null;
+  settingsConfig: SettingsConfig | null;
+  profileConfig: ProfileConfig | null;
+  viewsCount: number;
+  lastUpdated: string;
   darkMode: boolean;
+  
   onDeleteMessage: (id: string) => void;
   onUpdateStats: (newStats: Stat[]) => void;
-  onAddProject: (proj: any) => void;
+  
+  onSaveProject: (proj: Project) => void;
   onDeleteProject: (id: string) => void;
-  onAddVideo: (vid: any) => void;
+  
+  onSaveVideo: (vid: Video) => void;
   onDeleteVideo: (id: string) => void;
   
+  onSaveCertificate?: (cert: Certificate) => void;
+  onDeleteCertificate?: (id: string) => void;
+  
+  onSaveSkill: (skill: Skill) => void;
+  onDeleteSkill: (id: string) => void;
+
+  onSaveExperience: (exp: Experience) => void;
+  onDeleteExperience: (id: string) => void;
+
+  onSaveEducation: (edu: Education) => void;
+  onDeleteEducation: (id: string) => void;
+
+  onSaveTestimonial: (test: Testimonial) => void;
+  onDeleteTestimonial: (id: string) => void;
+
+  onSaveFAQ: (faq: FAQ) => void;
+  onDeleteFAQ: (id: string) => void;
+  
+  onSaveAbout: (cfg: AboutConfig) => void;
+  onSaveResume: (cfg: ResumeConfig) => void;
+  onSaveSettings: (cfg: SettingsConfig) => void;
+  onSaveProfile: (cfg: ProfileConfig) => void;
+  onMarkAsRead: (id: string) => void;
+
   // Firebase Auth additions
   user: any;
   isAdminUser: boolean;
@@ -22,63 +82,235 @@ interface AdminDashboardProps {
   onSignOut: () => void;
 }
 
+type TabType = 
+  | "dashboard" 
+  | "projects" 
+  | "certificates" 
+  | "videos" 
+  | "messages" 
+  | "skills" 
+  | "experiences"
+  | "education"
+  | "testimonials"
+  | "faqs"
+  | "seo-analytics"
+  | "about" 
+  | "resume" 
+  | "settings" 
+  | "profile";
+
 export default function AdminDashboard({
   projects,
   videos,
   stats,
   contacts,
+  certificates = [],
+  skills = [],
+  experiences = [],
+  education = [],
+  testimonials = [],
+  faqs = [],
+  aboutConfig,
+  resumeConfig,
+  settingsConfig,
+  profileConfig,
+  viewsCount = 1248,
+  lastUpdated = "",
   darkMode,
   onDeleteMessage,
   onUpdateStats,
-  onAddProject,
+  onSaveProject,
   onDeleteProject,
-  onAddVideo,
+  onSaveVideo,
   onDeleteVideo,
+  onSaveCertificate,
+  onDeleteCertificate,
+  onSaveSkill,
+  onDeleteSkill,
+  onSaveExperience,
+  onDeleteExperience,
+  onSaveEducation,
+  onDeleteEducation,
+  onSaveTestimonial,
+  onDeleteTestimonial,
+  onSaveFAQ,
+  onDeleteFAQ,
+  onSaveAbout,
+  onSaveResume,
+  onSaveSettings,
+  onSaveProfile,
+  onMarkAsRead,
   user,
   isAdminUser,
   onSignInWithGoogle,
   onSignOut,
 }: AdminDashboardProps) {
-  // Stat values states
-  const [editedStats, setEditedStats] = useState<Stat[]>([...stats]);
-  const [activeTab, setActiveTab] = useState<"messages" | "projects" | "videos" | "stats">("messages");
+  const [activeTab, setActiveTab] = useState<TabType>("dashboard");
   const [adminDarkMode, setAdminDarkMode] = useState<boolean>(darkMode);
 
-  // Project Quick Form States
-  const [pTitle, setPTitle] = useState("");
-  const [pCat, setPCat] = useState("UI/UX Design");
-  const [pDesc, setPDesc] = useState("");
+  // Certificate Tab Inner States (Kept here or in a separate certificates block if preferred)
+  const [editingCert, setEditingCert] = useState<Certificate | null>(null);
+  const [certTitle, setCertTitle] = useState("");
+  const [certIssuer, setCertIssuer] = useState("");
+  const [certIssueDate, setCertIssueDate] = useState("");
+  const [certExpiryDate, setCertExpiryDate] = useState("");
+  const [certCredentialId, setCertCredentialId] = useState("");
+  const [certSkills, setCertSkills] = useState("");
+  const [certDescription, setCertDescription] = useState("");
+  const [certImage, setCertImage] = useState("");
+  const [certPdf, setCertPdf] = useState("");
+  const [certDriveLink, setCertDriveLink] = useState("");
+  const [certVerificationLink, setCertVerificationLink] = useState("");
+  const [certDisplayOrder, setCertDisplayOrder] = useState<number>(1);
+  const [certFeatured, setCertFeatured] = useState(false);
+  const [certStatus, setCertStatus] = useState<"published" | "draft">("published");
 
-  // Sync editedStats immediately when the real-time cloud data stream refreshes
+  const [certSearchQuery, setCertSearchQuery] = useState("");
+  const [certPage, setCertPage] = useState(1);
+  const [uploadingImg, setUploadingImg] = useState(false);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
+
   useEffect(() => {
-    setEditedStats(stats);
-  }, [stats]);
+    if (!editingCert) {
+      setCertDisplayOrder(certificates.length + 1);
+    }
+  }, [certificates, editingCert]);
 
-  const handleStatChange = (id: string, value: string) => {
-    setEditedStats(
-      editedStats.map((st) => (st.id === id ? { ...st, value } : st))
-    );
+  const resetCertForm = () => {
+    setEditingCert(null);
+    setCertTitle("");
+    setCertIssuer("");
+    setCertIssueDate("");
+    setCertExpiryDate("");
+    setCertCredentialId("");
+    setCertSkills("");
+    setCertDescription("");
+    setCertImage("");
+    setCertPdf("");
+    setCertDriveLink("");
+    setCertVerificationLink("");
+    setCertDisplayOrder(certificates.length + 1);
+    setCertFeatured(false);
+    setCertStatus("published");
   };
 
-  const handleStatsSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onUpdateStats(editedStats);
-    alert("Stats updated live in cloud Firestore!");
+  const startEditCert = (cert: Certificate) => {
+    setEditingCert(cert);
+    setCertTitle(cert.title);
+    setCertIssuer(cert.issuer);
+    setCertIssueDate(cert.issueDate);
+    setCertExpiryDate(cert.expiryDate || "");
+    setCertCredentialId(cert.credentialId || "");
+    setCertSkills(cert.skills ? cert.skills.join(", ") : "");
+    setCertDescription(cert.description);
+    setCertImage(cert.image);
+    setCertPdf(cert.pdf || "");
+    setCertDriveLink(cert.driveLink || "");
+    setCertVerificationLink(cert.verificationLink || "");
+    setCertDisplayOrder(cert.displayOrder);
+    setCertFeatured(cert.featured || false);
+    setCertStatus(cert.status || "published");
+
+    const formElement = document.getElementById("certificate-form-anchor");
+    if (formElement) {
+      formElement.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
-  const submitProject = (e: React.FormEvent) => {
+  const handleCertFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldType: "image" | "pdf") => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (fieldType === "image") setUploadingImg(true);
+    else setUploadingPdf(true);
+
+    try {
+      const fileToBase64 = (f: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.readAsDataURL(f);
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = (error) => reject(error);
+        });
+      };
+
+      const base64Str = await fileToBase64(file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          filename: file.name,
+          base64: base64Str
+        })
+      });
+
+      if (!res.ok) throw new Error("Upload failed");
+      const data = await res.json();
+
+      if (fieldType === "image") {
+        setCertImage(data.url);
+      } else {
+        setCertPdf(data.url);
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Failed to upload file. Please try again.");
+    } finally {
+      if (fieldType === "image") setUploadingImg(false);
+      else setUploadingPdf(false);
+    }
+  };
+
+  const handleCertSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pTitle || !pDesc) return;
-    onAddProject({
-      title: pTitle,
-      category: pCat,
-      description: pDesc,
-      image: "https://images.unsplash.com/photo-1541462608141-27b2c7452167?auto=format&fit=crop&w=800&q=80",
-      tags: [pCat, "Custom DB"]
-    });
-    setPTitle("");
-    setPDesc("");
-    alert("Project appended successfully!");
+    if (!certTitle || !certIssuer || !certIssueDate) {
+      alert("Please fill in all required fields (Title, Issuer, and Issue Date).");
+      return;
+    }
+
+    const payload: Certificate = {
+      id: editingCert ? editingCert.id : `cert-${Date.now()}`,
+      title: certTitle,
+      issuer: certIssuer,
+      issueDate: certIssueDate,
+      expiryDate: certExpiryDate || undefined,
+      credentialId: certCredentialId || undefined,
+      skills: certSkills ? certSkills.split(",").map(s => s.trim()).filter(Boolean) : [],
+      description: certDescription,
+      image: certImage || "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=500&q=80",
+      pdf: certPdf || undefined,
+      driveLink: certDriveLink || undefined,
+      verificationLink: certVerificationLink || undefined,
+      displayOrder: Number(certDisplayOrder) || (certificates.length + 1),
+      featured: certFeatured,
+      status: certStatus
+    };
+
+    if (onSaveCertificate) {
+      onSaveCertificate(payload);
+      alert(editingCert ? "Certificate updated successfully!" : "Certificate added successfully!");
+      resetCertForm();
+    }
+  };
+
+  const moveCertOrder = async (cert: Certificate, direction: "up" | "down") => {
+    const sorted = [...certificates].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
+    const currentIndex = sorted.findIndex((c) => c.id === cert.id);
+    if (currentIndex === -1) return;
+
+    let targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
+    if (targetIndex < 0 || targetIndex >= sorted.length) return;
+
+    const targetCert = sorted[targetIndex];
+
+    const tempOrder = cert.displayOrder || 1;
+    cert.displayOrder = targetCert.displayOrder || 2;
+    targetCert.displayOrder = tempOrder;
+
+    if (onSaveCertificate) {
+      await onSaveCertificate(cert);
+      await onSaveCertificate(targetCert);
+    }
   };
 
   // Google Sign-In Gate
@@ -146,6 +378,25 @@ export default function AdminDashboard({
     );
   }
 
+  // Sidebar Menu Definitions
+  const menuItems: { id: TabType; label: string; icon: React.ReactNode }[] = [
+    { id: "dashboard", label: "Dashboard", icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: "projects", label: "Projects", icon: <Briefcase className="w-4 h-4" /> },
+    { id: "experiences", label: "Professional Timeline", icon: <Briefcase className="w-4 h-4 text-purple-400" /> },
+    { id: "education", label: "Academic Milestones", icon: <GraduationCap className="w-4 h-4 text-pink-400" /> },
+    { id: "testimonials", label: "Client Testimonials", icon: <Star className="w-4 h-4 text-amber-400" /> },
+    { id: "faqs", label: "FAQs Manager", icon: <HelpCircle className="w-4 h-4 text-[#FF9B71]" /> },
+    { id: "seo-analytics", label: "SEO & Traffic Analytics", icon: <TrendingUp className="w-4 h-4 text-emerald-400" /> },
+    { id: "certificates", label: "Licenses & Certifications", icon: <Award className="w-4 h-4 text-sky-400" /> },
+    { id: "videos", label: "Videos", icon: <VideoIcon className="w-4 h-4" /> },
+    { id: "messages", label: "Contact Messages", icon: <MessageSquare className="w-4 h-4 text-purple-400" /> },
+    { id: "skills", label: "Skills", icon: <Hammer className="w-4 h-4 text-emerald-400" /> },
+    { id: "about", label: "About Information", icon: <User className="w-4 h-4" /> },
+    { id: "resume", label: "Resume Manager", icon: <File className="w-4 h-4 text-sky-400" /> },
+    { id: "settings", label: "Portfolio Settings", icon: <Settings className="w-4 h-4" /> },
+    { id: "profile", label: "Admin Profile", icon: <UserCheck className="w-4 h-4 text-indigo-400" /> }
+  ];
+
   return (
     <div className="py-24 max-w-7xl mx-auto px-6 relative z-10 w-full">
       {/* DB Admin Header */}
@@ -162,19 +413,17 @@ export default function AdminDashboard({
           </p>
         </div>
 
-        {/* Dynamic Database Statistics Grid */}
+        {/* Console Controls */}
         <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
           {/* Dashboard Theme Toggle Button */}
           <button
             type="button"
-            id="admin-dashboard-theme-toggle"
             onClick={() => setAdminDarkMode(!adminDarkMode)}
             className={`px-4.5 py-2.5 rounded-2xl border text-xs font-bold transition-all duration-300 hover:scale-[1.03] active:scale-95 flex items-center gap-2 cursor-pointer ${
               adminDarkMode
                 ? "bg-[#7C5D99]/20 border-purple-900/40 text-purple-200 hover:bg-[#7C5D99]/30"
                 : "bg-white/60 border-purple-150 text-[#7C5D99] hover:bg-[#E0D7FF]/30 shadow-xs border-2"
             }`}
-            title="Switch Dashboard Theme (Independent of Site Theme)"
           >
             {adminDarkMode ? (
               <>
@@ -189,300 +438,440 @@ export default function AdminDashboard({
             )}
           </button>
 
-          {/* admin log out button */}
+          {/* Logout Button */}
           <button
             onClick={onSignOut}
             className="px-4.5 py-2.5 rounded-2xl border text-xs font-bold bg-red-500/10 border-red-500/20 text-red-500 hover:bg-red-500/20 hover:scale-[1.03] cursor-pointer inline-flex items-center gap-2 transition-all"
             title="Sign out of Console"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Sign Out</span>
+            <span>Logout</span>
           </button>
-
-          <div className={`px-4 py-2.5 rounded-2xl border ${adminDarkMode ? "bg-slate-900/60 border-purple-950 animate-float" : "bg-white/40 border-white/50 shadow-xs border-2 border-white"} text-center`}>
-            <span className="block font-sans font-bold text-sm text-transparent bg-clip-text bg-linear-to-r from-[#7C5D99] to-[#FF9B71]">{contacts.length}</span>
-            <span className={`text-[9px] uppercase font-bold tracking-widest ${adminDarkMode ? "text-purple-300/40" : "text-[#7C5D99]/50"}`}>Messages</span>
-          </div>
-          <div className={`px-4 py-2.5 rounded-2xl border ${adminDarkMode ? "bg-slate-900/60 border-purple-950 animate-float" : "bg-white/40 border-white/50 shadow-xs border-2 border-white"} text-center`}>
-            <span className="block font-sans font-bold text-sm text-transparent bg-clip-text bg-linear-to-r from-[#7C5D99] to-[#FF9B71]">{projects.length}</span>
-            <span className={`text-[9px] uppercase font-bold tracking-widest ${adminDarkMode ? "text-purple-300/40" : "text-[#7C5D99]/50"}`}>Projects</span>
-          </div>
-          <div className={`px-4 py-2.5 rounded-2xl border ${adminDarkMode ? "bg-slate-900/60 border-purple-950 animate-float" : "bg-white/40 border-white/50 shadow-xs border-2 border-white"} text-center`}>
-            <span className="block font-sans font-bold text-sm text-transparent bg-clip-text bg-linear-to-r from-[#7C5D99] to-[#FF9B71]">{videos.length}</span>
-            <span className={`text-[9px] uppercase font-bold tracking-widest ${adminDarkMode ? "text-purple-300/40" : "text-[#7C5D99]/50"}`}>Videos</span>
-          </div>
         </div>
       </div>
 
-
       {/* Main Panel grid layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Side: Control Navigation */}
-        <div className="lg:col-span-3 flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-3 lg:pb-0">
-          {[
-            { id: "messages", label: "Contact Inquiries", icon: <MessageSquare className="w-4 h-4" /> },
-            { id: "projects", label: "Project Repos", icon: <Briefcase className="w-4 h-4" /> },
-            { id: "videos", label: "Motion Reels", icon: <VideoIcon className="w-4 h-4" /> },
-            { id: "stats", label: "Adjust Stat Values", icon: <Award className="w-4 h-4" /> },
-          ].map((tab) => (
+        {/* Left Side: Sidebar Navigation */}
+        <div className="lg:col-span-3 flex flex-row lg:flex-col gap-2 overflow-x-auto lg:overflow-visible pb-3 lg:pb-0 scrollbar-none">
+          {menuItems.map((item) => (
             <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2.5 px-4.5 py-3 rounded-full text-xs font-bold tracking-wide transition-all select-none text-left w-full shrink-0 lg:shrink-1 cursor-pointer ${
-                activeTab === tab.id
+              key={item.id}
+              onClick={() => setActiveTab(item.id)}
+              className={`flex items-center gap-2.5 px-4.5 py-3 rounded-xl text-xs font-bold tracking-wide transition-all select-none text-left w-full shrink-0 lg:shrink-1 cursor-pointer ${
+                activeTab === item.id
                   ? "bg-[#7C5D99] text-white shadow-md shadow-purple-200/40"
                   : adminDarkMode
                   ? "bg-slate-900/50 text-purple-200 border border-purple-950/40 hover:bg-slate-900"
                   : "bg-white/50 text-[#7C5D99] border border-purple-100/50 hover:bg-[#E0D7FF]/30"
               }`}
             >
-              {tab.icon}
-              <span>{tab.label}</span>
+              {item.icon}
+              <span>{item.label}</span>
             </button>
           ))}
         </div>
 
-        {/* Right Side: Control Panels */}
-        <div className="lg:col-span-9">
-          {/* TAB: Messages list */}
-          {activeTab === "messages" && (
-            <div className={`p-6 sm:p-8 rounded-[2rem] border ${adminDarkMode ? "bg-slate-900 border-purple-950/80" : "bg-white/40 border-white/50 shadow-md shadow-purple-100/30 border-4 border border-white"}`}>
-              <h3 className={`font-sans text-xl font-bold mb-6 ${adminDarkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
-                Inbound Creative Requests &amp; Leads
-              </h3>
-
-              {contacts.length === 0 ? (
-                <div className="text-center py-12">
-                  <MessageSquare className="w-12 h-12 text-[#7C5D99]/40 mx-auto mb-3" />
-                  <p className={`text-sm ${adminDarkMode ? "text-purple-300/40" : "text-[#6B5A78]"}`}>No inquiries received currently via contact forms.</p>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-4">
-                  {contacts.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`p-5 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all ${
-                        adminDarkMode ? "bg-slate-950/60 border-purple-950 hover:bg-slate-950/80" : "bg-[#E0D7FF]/10 border-purple-100/45 hover:bg-white/60"
-                      }`}
-                    >
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                          <span className={`text-xs font-bold ${adminDarkMode ? "text-purple-200" : "text-slate-800"}`}>
-                            {msg.name}
-                          </span>
-                          <span className={`text-[10px] uppercase font-semibold px-2 py-0.5 rounded-sm bg-[#E0D7FF] text-[#7C5D99] dark:bg-purple-500/10 dark:text-purple-400`}>
-                            {msg.email}
-                          </span>
-                          <span className="text-[10px] text-pink-400">{new Date(msg.createdAt).toLocaleDateString()}</span>
-                        </div>
-                        <h4 className={`text-sm font-bold mb-1 ${adminDarkMode ? "text-purple-100/90" : "text-[#4A3B52]"}`}>
-                          Subject: {msg.subject}
-                        </h4>
-                        <p className={`text-xs leading-relaxed ${adminDarkMode ? "text-purple-300/60" : "text-[#6B5A78]"}`}>
-                          "{msg.message}"
-                        </p>
-                      </div>
-
-                      <button
-                        id={`admin-msg-del-${msg.id}`}
-                        onClick={() => onDeleteMessage(msg.id)}
-                        className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 transition-all shadow-xs cursor-pointer inline-flex self-end sm:self-center"
-                        title="Delete inquiry"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+        {/* Right Side: Tab Viewports */}
+        <div className="lg:col-span-9 animate-fade-in">
+          {activeTab === "dashboard" && (
+            <DashboardTab
+              projects={projects}
+              certificates={certificates}
+              contacts={contacts}
+              skills={skills}
+              videos={videos}
+              stats={stats}
+              viewsCount={viewsCount}
+              lastUpdated={lastUpdated}
+              adminDarkMode={adminDarkMode}
+              onSelectTab={(tabId) => setActiveTab(tabId)}
+              onMarkAsRead={onMarkAsRead}
+              onDeleteMessage={onDeleteMessage}
+            />
           )}
 
-          {/* TAB: Projects admin */}
           {activeTab === "projects" && (
-            <div className={`p-6 sm:p-8 rounded-[2rem] border ${adminDarkMode ? "bg-slate-900 border-purple-950/80" : "bg-white/40 border-white/50 shadow-md shadow-purple-100/30 border-4 border border-white"}`}>
-              <div className={`mb-8 p-6 rounded-[1.5rem] border border-dashed ${adminDarkMode ? "border-purple-500/20" : "border-[#7C5D99]/20 bg-[#E0D7FF]/15"}`}>
-                <h4 className={`font-sans text-sm font-bold mb-4 ${adminDarkMode ? "text-purple-200" : "text-[#7C5D99]"}`}>Quick Insert Project (Testing Backend Database Writes)</h4>
-                <form onSubmit={submitProject} className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <ProjectsTab
+              projects={projects}
+              adminDarkMode={adminDarkMode}
+              onSaveProject={onSaveProject}
+              onDeleteProject={onDeleteProject}
+            />
+          )}
+
+          {activeTab === "experiences" && (
+            <ExperienceTab
+              experiences={experiences}
+              adminDarkMode={adminDarkMode}
+              onSaveExperience={onSaveExperience}
+              onDeleteExperience={onDeleteExperience}
+            />
+          )}
+
+          {activeTab === "education" && (
+            <EducationTab
+              education={education}
+              adminDarkMode={adminDarkMode}
+              onSaveEducation={onSaveEducation}
+              onDeleteEducation={onDeleteEducation}
+            />
+          )}
+
+          {activeTab === "testimonials" && (
+            <TestimonialsTab
+              testimonials={testimonials}
+              adminDarkMode={adminDarkMode}
+              onSaveTestimonial={onSaveTestimonial}
+              onDeleteTestimonial={onDeleteTestimonial}
+            />
+          )}
+
+          {activeTab === "faqs" && (
+            <FAQsTab
+              faqs={faqs}
+              adminDarkMode={adminDarkMode}
+              onSaveFAQ={onSaveFAQ}
+              onDeleteFAQ={onDeleteFAQ}
+            />
+          )}
+
+          {activeTab === "seo-analytics" && (
+            <SEOAnalyticsTab
+              settingsConfig={settingsConfig}
+              adminDarkMode={adminDarkMode}
+              onSaveSettings={onSaveSettings}
+              viewsCount={viewsCount}
+              certificatesCount={certificates.length}
+              contactsCount={contacts.length}
+            />
+          )}
+
+          {activeTab === "certificates" && (
+            <div className={`p-6 sm:p-8 rounded-[2rem] border ${
+              adminDarkMode ? "bg-slate-900 border-purple-950/80" : "bg-white border-purple-150 shadow-xs"
+            }`}>
+              <div id="certificate-form-anchor" className="mb-8 pb-4 border-b border-purple-100/10">
+                <h3 className={`font-sans text-xl font-extrabold ${adminDarkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
+                  🏆 Certificate &amp; Achievement Manager
+                </h3>
+                <p className={`text-[11px] ${adminDarkMode ? "text-purple-300/50" : "text-[#6B5A78]"}`}>
+                  Manage issuing organization, credentials, featured highlights, and PDF verify anchors.
+                </p>
+              </div>
+
+              {/* Certificate Form */}
+              <form onSubmit={handleCertSubmit} className="flex flex-col gap-5 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Title</label>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Certificate Title *</label>
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Figma Redesign"
-                      value={pTitle}
-                      onChange={(e) => setPTitle(e.target.value)}
+                      placeholder="React Masterclass"
+                      value={certTitle}
+                      onChange={(e) => setCertTitle(e.target.value)}
                       className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
-                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/50 border-purple-100 text-slate-800"
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
                       }`}
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Category</label>
-                    <select
-                      value={pCat}
-                      onChange={(e) => setPCat(e.target.value)}
-                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
-                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/50 border-purple-100 text-slate-800"
-                      }`}
-                    >
-                      <option value="UI/UX Design">UI/UX Design</option>
-                      <option value="Brand Identity">Brand Identity</option>
-                      <option value="Social Media Design">Social Media Design</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Brief Description</label>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Issuing Organization *</label>
                     <input
                       type="text"
                       required
-                      placeholder="Brief details..."
-                      value={pDesc}
-                      onChange={(e) => setPDesc(e.target.value)}
+                      placeholder="Meta / Coursera"
+                      value={certIssuer}
+                      onChange={(e) => setCertIssuer(e.target.value)}
                       className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
-                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/50 border-purple-100 text-slate-800"
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
                       }`}
                     />
                   </div>
 
-                  <button
-                    type="submit"
-                    className="sm:col-span-3 w-full py-2.5 bg-[#7C5D99] text-white text-xs font-bold uppercase rounded-full hover:bg-[#7C5D99]/90 cursor-pointer"
-                  >
-                    Insert Project Record Into DB
-                  </button>
-                </form>
-              </div>
-
-              <h3 className={`font-sans text-xl font-bold mb-6 ${adminDarkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
-                All Projects in Database Storage
-              </h3>
-
-              <div className="flex flex-col gap-3">
-                {projects.map((proj) => (
-                  <div
-                    key={proj.id}
-                    className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${
-                      adminDarkMode ? "bg-slate-950/60 border-purple-950" : "bg-[#E0D7FF]/20 border-purple-100/40"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <img src={proj.image} alt="" className="w-10 h-10 rounded-lg object-cover" />
-                      <div>
-                        <h4 className="text-xs font-bold">{proj.title}</h4>
-                        <span className="text-[10px] text-[#7C5D99] font-semibold">{proj.category}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] px-2 py-0.5 rounded-sm bg-[#E0D7FF] text-[#7C5D99] dark:bg-purple-500/10 dark:text-purple-400 font-bold uppercase">
-                        {proj.isCustom ? "Custom Record" : "Static Demo"}
-                      </span>
-                      <button
-                        onClick={() => onDeleteProject(proj.id)}
-                        disabled={!proj.isCustom}
-                        className={`p-2 rounded-lg transition-all ${
-                          proj.isCustom
-                            ? "bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 cursor-pointer"
-                            : "bg-slate-200/5 text-slate-400 cursor-not-allowed"
-                        }`}
-                        title={proj.isCustom ? "Delete Record" : "Default records cannot be deleted"}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Issue Date *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="December 2025"
+                      value={certIssueDate}
+                      onChange={(e) => setCertIssueDate(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                      }`}
+                    />
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
 
-          {/* TAB: Videos info list */}
-          {activeTab === "videos" && (
-            <div className={`p-6 sm:p-8 rounded-[2rem] border ${adminDarkMode ? "bg-slate-900 border-purple-950/80" : "bg-white/40 border-white/50 shadow-md shadow-purple-100/30 border-4 border border-white"}`}>
-              <h3 className={`font-sans text-xl font-bold mb-6 ${adminDarkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
-                Manage Motion Showreels &amp; Play duration
-              </h3>
-
-              <div className="flex flex-col gap-3">
-                {videos.map((vid) => (
-                  <div
-                    key={vid.id}
-                    className={`p-4 rounded-xl border flex items-center justify-between gap-4 ${
-                      adminDarkMode ? "bg-slate-950/60 border-purple-950" : "bg-[#E0D7FF]/20 border-purple-100/40"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <img src={vid.thumbnail} alt="" className="w-10 h-10 rounded-lg object-cover" />
-                      <div>
-                        <h4 className="text-xs font-bold">{vid.title}</h4>
-                        <span className="text-[10px] text-[#FF9B71] font-semibold">Track duration: {vid.duration}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] px-2 py-0.5 rounded-sm bg-[#FFE8D6] text-[#FF9B71] dark:bg-pink-500/10 dark:text-pink-400 font-bold uppercase">
-                        {vid.isCustom ? "Uploaded" : "System Core"}
-                      </span>
-                      <button
-                        onClick={() => onDeleteVideo(vid.id)}
-                        disabled={!vid.isCustom}
-                        className={`p-2 rounded-lg transition-all ${
-                          vid.isCustom
-                            ? "bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 cursor-pointer"
-                            : "bg-slate-200/5 text-slate-400 cursor-not-allowed"
-                        }`}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Expiry Date (Optional)</label>
+                    <input
+                      type="text"
+                      placeholder="Never Expires"
+                      value={certExpiryDate}
+                      onChange={(e) => setCertExpiryDate(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                      }`}
+                    />
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
 
-          {/* TAB: Stats editing */}
-          {activeTab === "stats" && (
-            <div className={`p-6 sm:p-8 rounded-[2rem] border ${adminDarkMode ? "bg-slate-900 border-purple-950/80" : "bg-white/40 border-white/50 shadow-md shadow-purple-100/30 border-4 border border-white"}`}>
-              <h3 className={`font-sans text-xl font-bold mb-2 ${adminDarkMode ? "text-purple-100" : "text-[#4A3B52]"}`}>
-                Adjust Live Stat Metrics
-              </h3>
-              <p className={`text-xs mb-6 ${adminDarkMode ? "text-purple-300/60" : "text-[#6B5A78]"}`}>
-                These metrics synchronize live with your index pages. Modify these values and save directly!
-              </p>
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Credential ID (Optional)</label>
+                    <input
+                      type="text"
+                      placeholder="META-REACT-9821"
+                      value={certCredentialId}
+                      onChange={(e) => setCertCredentialId(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                      }`}
+                    />
+                  </div>
 
-              <form onSubmit={handleStatsSubmit} className="flex flex-col gap-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {editedStats.map((st) => (
-                    <div key={st.id} className="p-4.5 rounded-2xl bg-[#E0D7FF]/10 border border-[#E0D7FF]/20">
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[#FF9B71] mb-1">
-                        {st.label}
-                      </span>
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Skills Covered (Comma-separated)</label>
+                    <input
+                      type="text"
+                      placeholder="React.js, Redux, API integration"
+                      value={certSkills}
+                      onChange={(e) => setCertSkills(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Display Order</label>
+                    <input
+                      type="number"
+                      required
+                      value={certDisplayOrder}
+                      onChange={(e) => setCertDisplayOrder(Number(e.target.value))}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Google Drive Link</label>
+                    <input
+                      type="url"
+                      placeholder="https://drive.google.com/..."
+                      value={certDriveLink}
+                      onChange={(e) => setCertDriveLink(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                      }`}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Credential Verification Link</label>
+                    <input
+                      type="url"
+                      placeholder="https://verify.coursera.org/..."
+                      value={certVerificationLink}
+                      onChange={(e) => setCertVerificationLink(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                      }`}
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Short Description</label>
+                    <textarea
+                      rows={2}
+                      placeholder="Provide brief details on what was covered..."
+                      value={certDescription}
+                      onChange={(e) => setCertDescription(e.target.value)}
+                      className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-hidden ${
+                        adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                      }`}
+                    />
+                  </div>
+
+                  {/* Image and PDF Upload */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:col-span-2">
+                    <div>
+                      <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Thumbnail Showcase Image</label>
                       <input
                         type="text"
-                        value={st.value}
-                        onChange={(e) => handleStatChange(st.id, e.target.value)}
-                        className={`w-full px-4 py-2.5 rounded-xl border text-sm font-bold focus:outline-hidden focus:ring-2 focus:ring-[#7C5D99] ${
-                          adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-white border-purple-100 text-[#4A3B52]"
+                        placeholder="Image URL link"
+                        value={certImage}
+                        onChange={(e) => setCertImage(e.target.value)}
+                        className={`w-full px-3 py-2 rounded-xl border text-xs mb-2 ${
+                          adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
                         }`}
                       />
+                      <label className="flex items-center gap-2 justify-center py-1.5 border border-dashed border-purple-500/30 rounded-xl cursor-pointer hover:bg-purple-500/5">
+                        <UploadCloud className="w-4 h-4 text-[#FF9B71]" />
+                        <span className="text-[10px] font-bold text-purple-400">{uploadingImg ? "Uploading..." : "Upload image"}</span>
+                        <input type="file" accept="image/*" onChange={(e) => handleCertFileUpload(e, "image")} className="hidden" />
+                      </label>
                     </div>
-                  ))}
+
+                    <div>
+                      <label className="block text-[10px] uppercase font-bold text-purple-400 mb-1">Certificate PDF File</label>
+                      <input
+                        type="text"
+                        placeholder="PDF File URL link"
+                        value={certPdf}
+                        onChange={(e) => setCertPdf(e.target.value)}
+                        className={`w-full px-3 py-2 rounded-xl border text-xs mb-2 ${
+                          adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                        }`}
+                      />
+                      <label className="flex items-center gap-2 justify-center py-1.5 border border-dashed border-purple-500/30 rounded-xl cursor-pointer hover:bg-purple-500/5">
+                        <UploadCloud className="w-4 h-4 text-[#FF9B71]" />
+                        <span className="text-[10px] font-bold text-purple-400">{uploadingPdf ? "Uploading..." : "Upload PDF file"}</span>
+                        <input type="file" accept="application/pdf" onChange={(e) => handleCertFileUpload(e, "pdf")} className="hidden" />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-4 md:col-span-2 py-2">
+                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold">
+                      <input type="checkbox" checked={certFeatured} onChange={(e) => setCertFeatured(e.target.checked)} className="rounded text-[#7C5D99]" />
+                      <span>⭐ Featured Certificate</span>
+                    </label>
+
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-bold">Status:</span>
+                      <label className="flex items-center gap-1.5 text-xs">
+                        <input type="radio" checked={certStatus === "published"} onChange={() => setCertStatus("published")} className="text-[#7C5D99]" />
+                        <span>Published</span>
+                      </label>
+                      <label className="flex items-center gap-1.5 text-xs">
+                        <input type="radio" checked={certStatus === "draft"} onChange={() => setCertStatus("draft")} className="text-[#7C5D99]" />
+                        <span className="text-amber-500">Draft</span>
+                      </label>
+                    </div>
+                  </div>
                 </div>
 
-                <button
-                  id="admin-stats-submit"
-                  type="submit"
-                  className="w-full py-3.5 rounded-full bg-[#7C5D99] text-white text-xs font-bold uppercase tracking-widest hover:opacity-95 shadow-md shadow-purple-200/40 transform hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Save className="w-4 h-4 text-[#FF9B71]" />
-                  <span>Synchronous Database Save</span>
-                </button>
+                <div className="flex gap-2.5">
+                  <button type="submit" className="flex-1 py-3 bg-[#7C5D99] text-white text-xs font-bold uppercase rounded-xl hover:scale-[1.01] transition-transform">
+                    {editingCert ? "Apply Changes" : "Create Certificate record"}
+                  </button>
+                  {editingCert && (
+                    <button type="button" onClick={resetCertForm} className="px-5 py-3 border border-purple-950 text-xs font-bold text-purple-300 rounded-xl">
+                      Cancel
+                    </button>
+                  )}
+                </div>
               </form>
+
+              {/* Certificates Inventory Listing */}
+              <div className="mt-8 border-t border-purple-100/10 pt-6">
+                <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
+                  <h4 className="text-sm font-bold">Certificates Database Inventory</h4>
+                  <input
+                    type="text"
+                    placeholder="Search certificates..."
+                    value={certSearchQuery}
+                    onChange={(e) => setCertSearchQuery(e.target.value)}
+                    className={`px-3 py-1.5 rounded-xl border text-xs focus:outline-hidden ${
+                      adminDarkMode ? "bg-slate-950 border-purple-950 text-white" : "bg-purple-50/40 border-purple-100 text-slate-800"
+                    }`}
+                  />
+                </div>
+
+                {certificates.length === 0 ? (
+                  <p className="text-xs text-slate-500 text-center py-6">No certificates found.</p>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {certificates
+                      .filter(c => c.title.toLowerCase().includes(certSearchQuery.toLowerCase()))
+                      .map((cert, idx) => (
+                        <div key={cert.id} className="p-3.5 rounded-xl border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-purple-500/5 border-purple-500/10">
+                          <div className="flex items-center gap-3">
+                            <img src={cert.image} className="w-10 h-10 object-cover rounded-lg" alt="" />
+                            <div>
+                              <span className="text-xs font-black block">{cert.title}</span>
+                              <span className="text-[10px] text-pink-400">{cert.issuer} &bull; {cert.issueDate}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button type="button" onClick={() => moveCertOrder(cert, "up")} disabled={idx === 0} className="p-1 border border-purple-900/10 disabled:opacity-35"><ChevronUp className="w-3 h-3" /></button>
+                            <span className="text-[10px] font-mono">{cert.displayOrder}</span>
+                            <button type="button" onClick={() => moveCertOrder(cert, "down")} disabled={idx === certificates.length - 1} className="p-1 border border-purple-900/10 disabled:opacity-35"><ChevronDown className="w-3 h-3" /></button>
+                            
+                            <button type="button" onClick={() => startEditCert(cert)} className="p-1.5 rounded bg-purple-500/10 text-purple-400"><Edit className="w-3 h-3" /></button>
+                            <button type="button" onClick={() => onDeleteCertificate?.(cert.id)} className="p-1.5 rounded bg-red-500/10 text-red-400"><Trash2 className="w-3 h-3" /></button>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
             </div>
+          )}
+
+          {activeTab === "videos" && (
+            <VideosTab
+              videos={videos}
+              adminDarkMode={adminDarkMode}
+              onSaveVideo={onSaveVideo}
+              onDeleteVideo={onDeleteVideo}
+            />
+          )}
+
+          {activeTab === "messages" && (
+            <ContactMessagesTab
+              contacts={contacts}
+              adminDarkMode={adminDarkMode}
+              onMarkAsRead={onMarkAsRead}
+              onDeleteMessage={onDeleteMessage}
+            />
+          )}
+
+          {activeTab === "skills" && (
+            <SkillsTab
+              skills={skills}
+              adminDarkMode={adminDarkMode}
+              onSaveSkill={onSaveSkill}
+              onDeleteSkill={onDeleteSkill}
+            />
+          )}
+
+          {activeTab === "about" && (
+            <AboutTab
+              aboutConfig={aboutConfig}
+              adminDarkMode={adminDarkMode}
+              onSaveAbout={onSaveAbout}
+            />
+          )}
+
+          {activeTab === "resume" && (
+            <ResumeTab
+              resumeConfig={resumeConfig}
+              adminDarkMode={adminDarkMode}
+              onSaveResume={onSaveResume}
+            />
+          )}
+
+          {activeTab === "settings" && (
+            <SettingsTab
+              settingsConfig={settingsConfig}
+              adminDarkMode={adminDarkMode}
+              onSaveSettings={onSaveSettings}
+            />
+          )}
+
+          {activeTab === "profile" && (
+            <ProfileTab
+              profileConfig={profileConfig}
+              currentUserEmail={user.email}
+              adminDarkMode={adminDarkMode}
+              onSaveProfile={onSaveProfile}
+            />
           )}
         </div>
       </div>
