@@ -50,6 +50,39 @@ const INITIAL_DB = {
       tags: ["Motion", "Posters", "Branding", "Art Direction"],
       isCustom: false,
       url: "https://vimeo.com/manshirai/youthquake-motion-art"
+    },
+    {
+      id: "dev-mern-1",
+      title: "DevFlow - Developer Q&A Platform",
+      category: "Development Work",
+      description: "A high-fidelity developer community platform featuring rich Markdown rendering, personalized dashboard feeds, custom tag recommendations, and secured voting systems built with the MERN Stack.",
+      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80",
+      tags: ["React.js", "Node.js", "Express.js", "MongoDB"],
+      isCustom: false,
+      url: "https://devflow.manshirai.com",
+      github: "https://github.com/manshirai/devflow"
+    },
+    {
+      id: "dev-mern-2",
+      title: "Zenith - Aesthetic CMS Engine",
+      category: "Development Work",
+      description: "Minimalist headless content builder with dynamic schema creators, JWT-secured panel administration, instant REST endpoints, and nested drag-and-drop structural elements.",
+      image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80",
+      tags: ["React.js", "MongoDB", "Express.js", "JWT Auth"],
+      isCustom: false,
+      url: "https://zenith.manshirai.com",
+      github: "https://github.com/manshirai/zenith-cms"
+    },
+    {
+      id: "dev-mern-3",
+      title: "AuraShop - Calm Commerce Client",
+      category: "Development Work",
+      description: "An immersive e-commerce portal utilizing client-side Redux store state synchronization, micro-interaction transitions, Node.js inventory validation, and Stripe checkout integration.",
+      image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80",
+      tags: ["React.js", "Redux", "Node.js", "Stripe API"],
+      isCustom: false,
+      url: "https://aurashop.manshirai.com",
+      github: "https://github.com/manshirai/aurashop"
     }
   ],
   videos: [

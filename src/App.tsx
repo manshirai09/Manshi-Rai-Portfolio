@@ -242,10 +242,18 @@ export default function App() {
 
   // Seeding trigger: if Firestore lists are empty and we are authenticated as Admin, seed them immediately!
   useEffect(() => {
-    if (isAdminUser && projects.length === 0 && !loading) {
-      seedDatabase();
+    if (isAdminUser && !loading) {
+      if (projects.length === 0) {
+        seedDatabase();
+      } else {
+        const hasDev = projects.some((p) => p.category === "Development Work");
+        if (!hasDev) {
+          console.log("No development projects found in Firestore. Auto-seeding MERN stack masterworks...");
+          seedDatabase();
+        }
+      }
     }
-  }, [isAdminUser, projects.length, loading]);
+  }, [isAdminUser, projects.length, projects, loading]);
 
   // Auto-deleter to remove requested development projects (dev-1, dev-2, dev-3) if present in Firestore
   useEffect(() => {

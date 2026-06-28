@@ -331,6 +331,9 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                           alt={project.title}
                           className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                           referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80";
+                          }}
                         />
                       )}
                       
@@ -341,23 +344,7 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                         </span>
                       </div>
 
-                      {/* Delete project button */}
-                      <div className="absolute top-3.5 right-4 z-40 flex items-center gap-2">
-                        {project.isCustom && (
-                          <button
-                            id={`proj-del-dev-${project.id}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              e.preventDefault();
-                              onDeleteProject(project.id);
-                            }}
-                            className="p-2 rounded-xl bg-red-500/90 text-white hover:bg-red-600 border border-red-400/20 shadow-md transform hover:scale-110 transition-all cursor-pointer"
-                            title="Remove project"
-                          >
-                            <Trash2 className="w-3" h-3 />
-                          </button>
-                        )}
-                      </div>
+
                     </div>
 
                     {/* Developer Card Body */}
@@ -491,6 +478,9 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                             alt={project.title}
                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                             referrerPolicy="no-referrer"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80";
+                            }}
                           />
                         )}
 
@@ -512,23 +502,7 @@ export default function ProjectsSection({ projects, darkMode, onAddProject, onDe
                           </div>
                         </div>
 
-                        {/* Administrative Delete */}
-                        <div className="absolute top-4 right-4 z-40">
-                          {project.isCustom && (
-                            <button
-                              id={`proj-del-design-${project.id}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                e.preventDefault();
-                                onDeleteProject(project.id);
-                              }}
-                              className="p-2 rounded-xl bg-red-500/90 text-white hover:bg-red-600 border border-red-400/20 shadow-md transform hover:scale-110 transition-all cursor-pointer"
-                              title="Delete Design from DB"
-                            >
-                              <Trash2 className="w-3" h-3 />
-                            </button>
-                          )}
-                        </div>
+
                       </div>
 
                       {/* Design Card Body */}
