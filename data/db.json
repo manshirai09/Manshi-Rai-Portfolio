@@ -1,0 +1,100 @@
+{
+  "projects": [
+    {
+      "id": "design-1",
+      "title": "Metanoia - Visual Brand Architecture",
+      "category": "Design Work",
+      "description": "A holistic redesign of the corporate brand identity and visual language systems for Metanoia Art Studio. Crafted custom geometric logos, high-contrast poster guidelines, organic layout booklets, and a comprehensive brand handbook focusing on Swiss typography.",
+      "image": "https://images.unsplash.com/photo-1626785774573-4b799315345d?auto=format&fit=crop&w=800&q=80",
+      "tags": ["Branding", "Posters", "Visual System", "Directmail"],
+      "isCustom": false,
+      "url": "https://www.figma.com/community/file/metanoia-studio-case"
+    },
+    {
+      "id": "design-2",
+      "title": "Bloom AI - Conversational Headless Interface",
+      "category": "Design Work",
+      "description": "High-fidelity mockups and mobile interactive design systems for Bloom AI. Features glowing ambient glassmorphism panels, soft-pastel interactive sliders, and micro-interactions optimized for responsive mobile views and smooth state gestures.",
+      "image": "https://images.unsplash.com/photo-1541462608141-27b2c7452167?auto=format&fit=crop&w=800&q=80",
+      "tags": ["UI/UX", "Interactive System", "Figma Design", "Mobile App"],
+      "isCustom": false,
+      "url": "https://www.figma.com/community/file/bloom-ai-design-system"
+    },
+    {
+      "id": "design-3",
+      "title": "Youthquake 2026 - Kinetic Typography Motion Art",
+      "category": "Design Work",
+      "description": "Dynamic kinetic poster series, branding systems, and social media collages developed for Tokyo's indie music and graphic arts festival. Uses heavy typography, high-saturation pastel patterns, and looping motion posters.",
+      "image": "https://images.unsplash.com/photo-1502230872242-661d775a50d2?auto=format&fit=crop&w=800&q=80",
+      "tags": ["Motion", "Posters", "Branding", "Art Direction"],
+      "isCustom": false,
+      "url": "https://vimeo.com/manshirai/youthquake-motion-art"
+    }
+  ],
+  "videos": [
+    {
+      "id": "vid-1",
+      "title": "Aesthetic Pastel Kinetic Typography Reel",
+      "url": "https://assets.mixkit.co/videos/preview/mixkit-abstract-laser-lights-background-31742-large.mp4",
+      "duration": "0:45",
+      "thumbnail": "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=500&q=80",
+      "isCustom": false
+    },
+    {
+      "id": "vid-2",
+      "title": "Fluid Glassmorphism UI Interaction Showcase",
+      "url": "https://assets.mixkit.co/videos/preview/mixkit-spiral-blue-and-pink-lines-shining-31804-large.mp4",
+      "duration": "1:15",
+      "thumbnail": "https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=500&q=80",
+      "isCustom": false
+    },
+    {
+      "id": "vid-3",
+      "title": "Creative Brand Intro 3D Animated Showcase",
+      "url": "https://assets.mixkit.co/videos/preview/mixkit-slow-motion-of-vibrant-metallic-fluid-32742-large.mp4",
+      "duration": "0:30",
+      "thumbnail": "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=500&q=80",
+      "isCustom": false
+    }
+  ],
+  "stats": [
+    {
+      "id": "stat-1",
+      "label": "Projects Completed",
+      "value": "30+"
+    },
+    {
+      "id": "stat-2",
+      "label": "Happy Clients",
+      "value": "20+"
+    },
+    {
+      "id": "stat-3",
+      "label": "Years Experience",
+      "value": "5+"
+    },
+    {
+      "id": "stat-4",
+      "label": "Client Satisfaction",
+      "value": "100%"
+    }
+  ],
+  "contacts": [
+    {
+      "id": "contact-1",
+      "name": "Alex Mercer",
+      "email": "alex@mercerdesign.co",
+      "subject": "Brand Design Request",
+      "message": "Hey Manshi, love your pastel aesthetic! We have an upcoming organic beauty line launching this fall and would love to collaborate on the brand packaging and identity.",
+      "createdAt": "2026-05-27T10:15:30.000Z"
+    },
+    {
+      "id": "contact-2",
+      "name": "Aoi Shimada",
+      "email": "aoi@neo-tokyo-interactive.jp",
+      "subject": "Interactive UI Project",
+      "message": "Hello from Tokyo! We are developing a meditation app and need a creative graphic artist to design calming UI screens and vector assets. Let's schedule a call.",
+      "createdAt": "2026-05-28T04:22:15.000Z"
+    }
+  ]
+}

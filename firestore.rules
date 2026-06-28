@@ -1,0 +1,135 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for validating security boundaries
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'raiisahab009@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string 
+        && id.size() <= 128 
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Helper function to validate Project payload integrity
+    function isValidProject(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.category is string && data.category.size() <= 100
+        && data.description is string && data.description.size() <= 1000
+        && data.image is string && data.image.size() <= 1000
+        && data.tags is list && data.tags.size() <= 15
+        && (data.get('isCustom', false) is bool);
+    }
+
+    // Helper function to validate Video payload integrity
+    function isValidVideo(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 200
+        && data.url is string && data.url.size() <= 1000
+        && data.duration is string && data.duration.size() <= 20
+        && data.thumbnail is string && data.thumbnail.size() <= 1000
+        && (data.get('isCustom', false) is bool);
+    }
+
+    // Helper function to validate Stat payload integrity
+    function isValidStat(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.label is string && data.label.size() <= 100
+        && data.value is string && data.value.size() <= 50;
+    }
+
+    // Helper function to validate ContactMessage payload integrity (PII Isolation)
+    function isValidContactMessage(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 100
+        && data.email is string && data.email.size() <= 200
+        && data.subject is string && data.subject.size() <= 200
+        && data.message is string && data.message.size() <= 2000
+        && data.createdAt is string && data.createdAt.size() <= 100;
+    }
+
+    // Default Deny-All Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 1. Projects Collection
+    match /projects/{projectId} {
+      // Anyone can read Manshi's public portfolio projects
+      allow get, list: if true;
+      
+      // Creating, updating, or deleting requires admin privileges
+      allow create: if isAdmin() 
+        && isValidId(projectId) 
+        && isValidProject(incoming());
+        
+      allow update: if isAdmin() 
+        && isValidId(projectId) 
+        && isValidProject(incoming());
+        
+      allow delete: if isAdmin() 
+        && isValidId(projectId);
+    }
+
+    // 2. Videos Collection
+    match /videos/{videoId} {
+      allow get, list: if true;
+      
+      allow create: if isAdmin() 
+        && isValidId(videoId) 
+        && isValidVideo(incoming());
+        
+      allow update: if isAdmin() 
+        && isValidId(videoId) 
+        && isValidVideo(incoming());
+        
+      allow delete: if isAdmin() 
+        && isValidId(videoId);
+    }
+
+    // 3. Stats Collection
+    match /stats/{statId} {
+      allow get, list: if true;
+      
+      allow create: if isAdmin() 
+        && isValidId(statId) 
+        && isValidStat(incoming());
+        
+      allow update: if isAdmin() 
+        && isValidId(statId) 
+        && isValidStat(incoming());
+        
+      allow delete: if isAdmin() 
+        && isValidId(statId);
+    }
+
+    // 4. Contact Inquiries Collection (Strict PII Isolation)
+    match /contacts/{contactId} {
+      // Direct message creation is open to any visitor filling the form
+      allow create: if isValidId(contactId) 
+        && isValidContactMessage(incoming());
+
+      // Only the verified administrator can read, query, list, modify or archive messages
+      allow get, list: if isAdmin();
+      
+      allow update, delete: if isAdmin() 
+        && isValidId(contactId);
+    }
+  }
+}
