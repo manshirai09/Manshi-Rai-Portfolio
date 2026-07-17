@@ -214,7 +214,7 @@ npm run dev
 
 # 🌐 Live Demo
 
-**Website:** https://your-portfolio.vercel.app
+**Website:** https://manshi-rai-portfolio.vercel.app/
 
 ---
 
